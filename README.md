@@ -1,6 +1,6 @@
 # Bajeti Bora
 
-Make every shilling of your salary work harder.
+> Make every shilling of your salary work harder.
 
 Bajeti Bora is a web app that helps people in Kenya make their monthly income go further. Many people run short before the month ends because of rising prices, hidden borrowing fees, and no safety cushion. Bajeti Bora gives them simple tools to see where their money goes and to spend it better.
 
@@ -10,10 +10,10 @@ This repository holds the React frontend. The Flask backend and database are dev
 
 The frontend currently includes these pages and components:
 
-# Page	What it does
-Dashboard > Shows key figures at a glance using stat cards
-Inflation Calculator > Shows how rising prices affect the value of money
-Trends > Shows how prices change over time
+# Page                                     What it does
+Dashboard                   Shows key figures at a glance using stat cards
+Inflation Calculator        Shows how rising prices affect the value of money
+Trends                      Shows how prices change over time
 
 Shared building blocks: a navigation bar, stat cards, a loading indicator, and an error message component.
 
@@ -21,7 +21,7 @@ Shared building blocks: a navigation bar, stat cards, a loading indicator, and a
 React with Vite
 Tailwind CSS for styling
 React Router for page navigation
-Flask and SQL backend (separate service, called through src/services/api.js)
+World Bank API (separate service, called through src/services/api.js)
 
 # Getting Started
 # Prerequisites
@@ -50,7 +50,7 @@ The app runs at http://localhost:5173.
 The app reads its settings from a .env file. This file is private to your computer and is not committed to Git. The .env.example file lists every variable the app needs.
 
    # Variable	                          Description	                                 Example
-VITE_API_BASE_URL	Base URL of the Flask backend API, with no trailing slash	http://localhost:5000/api
+`VITE_API_BASE_URL` | Base URL of the World Bank API, with no trailing slash  | `https://api.worldbank.org/v2` |
 
 After you change .env, stop and restart npm run dev so the new values load.
 

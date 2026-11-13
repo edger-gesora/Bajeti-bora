@@ -1,0 +1,2 @@
+.trends { max-width: 640px; margin: 0 auto; padding: 24px; display: flex; flex-direction: column; gap: 16px; text-align: left; }
+.trends-chart { width: 100%; }

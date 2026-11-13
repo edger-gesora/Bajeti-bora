@@ -1,20 +1,18 @@
-import Loader from "./components/Loader";
-import ErrorMessage from "./components/ErrorMessage";
+import { Routes, Route, Navigate } from "react-router-dom";
+import Dashboard from "./pages/Dashboard";
+import InflationCalculator from "./pages/InflationCalculator";
+import Trends from "./pages/Trends";
 
 function App() {
-  return(
-    <div style={{ padding: 24, display: "flex", flexDirection: "column", gap: 24 }}>
-      <h2>Loader test</h2>
-      <Loader />
-      <Loader message="Fetchinginflation data..." />
-
-      <h2>ErrorMessage test</h2>
-      <ErrorMessage />
-      <ErrorMessage
-        message="Could not load prices. Check your connection."
-        onRetry={() => alert("Retrying...")}
-      />
-    </div>
+  return (
+    <Routes>
+      <Route path="/" element={<Dashboard />} />
+      <Route path="/compare" element={<Dashboard />} />
+      <Route path="/history" element={<Dashboard />} />
+      <Route path="/calculator" element={<InflationCalculator />} />
+      <Route path="/trends" element={<Trends />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   );
 }
 

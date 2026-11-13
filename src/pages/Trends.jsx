@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import {
   ResponsiveContainer,
-  Linechart,
+  LineChart, // <--- Fixed Capital C
   Line,
   XAxis,
   YAxis,
@@ -12,7 +12,6 @@ import Loader from "../components/Loader";
 import ErrorMessage from "../components/ErrorMessage";
 import "./Trends.css";
 
-// Sample data only. Replace once the team decides where real data comes from.
 const SAMPLE_DATA = [
   { year: 2020, rate: 3 },
   { year: 2021, rate: 5 },
@@ -22,53 +21,52 @@ const SAMPLE_DATA = [
   { year: 2025, rate: 5 },
 ];
 
-// Set to true to test the error message and the "Try again" button.
 const SIMULATE_ERROR = false;
 
 function fetchTrends() {
   return new Promise((resolve, reject) => {
-   setTimeout(() => {
-    if (SIMULATE_ERROR) {
-      reject(new Error("Failed to load"));
-    } else {
-      resolve(SAMPLE_DATA);  
-    }
-   }, 800);
+    setTimeout(() => {
+      if (SIMULATE_ERROR) {
+        reject(new Error("Failed to load"));
+      } else {
+        resolve(SAMPLE_DATA);
+      }
+    }, 800);
   });
 }
 
 function Trends() {
   const [data, setData] = useState([]);
-  const [Loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(true); // <--- Fixed lowercase l
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
-  
+
   useEffect(() => {
-    let active = true 
+    let active = true;
 
     fetchTrends()
       .then((result) => {
         if (active) setData(result);
-  })
-  .catch(() => {
+      })
+      .catch(() => {
         if (active) setError("Could not load inflation trends. Please try again.");
-  })
-  .finally(() => {
+      })
+      .finally(() => {
         if (active) setLoading(false);
-  });
+      });
 
-return () => {
+    return () => {
       active = false;
-};
-}, [attempt]);
+    };
+  }, [attempt]);
 
- function handleRetry() {
+  function handleRetry() {
     setLoading(true);
     setError("");
     setAttempt((count) => count + 1);
-}
+  }
 
- if (loading) return <Loader message="Loading inflation trends..." />;
+  if (loading) return <Loader message="Loading inflation trends..." />;
   if (error) return <ErrorMessage message={error} onRetry={handleRetry} />;
 
   const highest = data.reduce((a, b) => (b.rate > a.rate ? b : a));

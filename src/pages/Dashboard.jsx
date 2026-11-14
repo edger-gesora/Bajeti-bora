@@ -103,18 +103,11 @@ const products = [
   },
 ];
 
-const categories = [
-  "All",
-  "Food",
-  "Drinks",
-  "Household",
-  "Personal Care",
-];
+const categories = ["All", "Food", "Drinks", "Household", "Personal Care"];
 
 const locations = ["Nairobi", "Kiambu", "Mombasa", "Kisumu", "Nakuru"];
 
-const formatPrice = (price) =>
-  `KSh ${price.toLocaleString("en-KE")}`;
+const formatPrice = (price) => `KSh ${price.toLocaleString("en-KE")}`;
 
 function Dashboard() {
   const navigate = useNavigate();
@@ -176,6 +169,8 @@ function Dashboard() {
       Home: "/",
       Compare: "/compare",
       History: "/history",
+      Calculator: "/calculator",
+      Trends: "/trends",
     };
 
     navigate(routes[page]);
@@ -194,518 +189,444 @@ function Dashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-900">
-      {/* HEADER */}
-      <header className="sticky top-0 z-40 border-b border-gray-200 bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 py-4 lg:px-8">
-          <button
-            onClick={() => navigateToPage("Home")}
-            className="flex items-center gap-2"
-          >
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-green-700 text-xl text-white">
-              B
-            </div>
+    <main className="mx-auto max-w-7xl px-5 py-8 lg:px-8">
+      {/* HOME PAGE */}
+      {activePage === "Home" && (
+        <>
+          {/* HERO */}
+          <section className="relative overflow-hidden rounded-3xl bg-green-800 px-6 py-12 text-white md:px-12 md:py-16">
+            <div className="relative z-10 max-w-2xl">
+              <span className="mb-4 inline-block rounded-full bg-white/15 px-4 py-2 text-xs font-semibold uppercase tracking-wider">
+                Smart shopping starts here
+              </span>
 
-            <span className="text-xl font-extrabold tracking-tight">
-              Bajeti <span className="text-green-700">Bora</span>
-            </span>
-          </button>
+              <h1 className="mb-5 text-4xl font-extrabold leading-tight md:text-5xl">
+                Make Every Shilling Count.
+              </h1>
 
-          <nav className="hidden items-center gap-8 md:flex">
-            {["Home", "Compare", "History"].map((page) => (
-              <button
-                key={page}
-                onClick={() => navigateToPage(page)}
-                className={`text-sm font-semibold transition ${
-                  activePage === page
-                    ? "text-green-700"
-                    : "text-gray-500 hover:text-green-700"
-                }`}
-              >
-                {page}
-              </button>
-            ))}
-          </nav>
+              <p className="mb-8 max-w-xl text-base leading-relaxed text-green-100 md:text-lg">
+                Compare supermarket prices, discover better deals and make
+                smarter shopping decisions without stretching your budget.
+              </p>
 
-          <div className="flex items-center gap-3">
-            <div className="hidden items-center gap-2 rounded-full bg-gray-100 px-3 py-2 text-sm font-medium text-gray-600 sm:flex">
-              <span>📍</span>
-              <span>{selectedLocation}</span>
-            </div>
+              {/* SEARCH */}
+              <div className="flex flex-col gap-3 rounded-2xl bg-white p-2 shadow-xl sm:flex-row">
+                <div className="flex flex-1 items-center gap-3 px-3">
+                  <span className="text-xl">🔎</span>
 
-            <button className="flex h-10 w-10 items-center justify-center rounded-full bg-green-100 font-bold text-green-800">
-              U
-            </button>
-          </div>
-        </div>
-
-        {/* MOBILE NAVIGATION */}
-        <div className="flex justify-center gap-8 border-t border-gray-100 py-3 md:hidden">
-          {["Home", "Compare", "History"].map((page) => (
-            <button
-              key={page}
-              onClick={() => navigateToPage(page)}
-              className={`text-sm font-semibold ${
-                activePage === page ? "text-green-700" : "text-gray-500"
-              }`}
-            >
-              {page}
-            </button>
-          ))}
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-7xl px-5 py-8 lg:px-8">
-        {/* HOME PAGE */}
-        {activePage === "Home" && (
-          <>
-            {/* HERO */}
-            <section className="relative overflow-hidden rounded-3xl bg-green-800 px-6 py-12 text-white md:px-12 md:py-16">
-              <div className="relative z-10 max-w-2xl">
-                <span className="mb-4 inline-block rounded-full bg-white/15 px-4 py-2 text-xs font-semibold uppercase tracking-wider">
-                  Smart shopping starts here
-                </span>
-
-                <h1 className="mb-5 text-4xl font-extrabold leading-tight md:text-5xl">
-                  Make Every Shilling Count.
-                </h1>
-
-                <p className="mb-8 max-w-xl text-base leading-relaxed text-green-100 md:text-lg">
-                  Compare supermarket prices, discover better deals and make
-                  smarter shopping decisions without stretching your budget.
-                </p>
-
-                {/* SEARCH */}
-                <div className="flex flex-col gap-3 rounded-2xl bg-white p-2 shadow-xl sm:flex-row">
-                  <div className="flex flex-1 items-center gap-3 px-3">
-                    <span className="text-xl">🔎</span>
-
-                    <input
-                      type="text"
-                      value={search}
-                      onChange={(e) => setSearch(e.target.value)}
-                      placeholder="Search products, e.g. maize flour..."
-                      className="w-full bg-transparent py-3 text-sm text-gray-900 outline-none placeholder:text-gray-400"
-                    />
-                  </div>
-
-                  <button
-                    onClick={() => setShowAll(true)}
-                    className="rounded-xl bg-green-700 px-8 py-3 font-bold text-white transition hover:bg-green-900"
-                  >
-                    Search
-                  </button>
+                  <input
+                    type="text"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Search products, e.g. maize flour..."
+                    className="w-full bg-transparent py-3 text-sm text-gray-900 outline-none placeholder:text-gray-400"
+                  />
                 </div>
 
-                <div className="mt-5 flex flex-wrap items-center gap-3">
-                  <label className="text-sm text-green-100">
-                    Your location:
-                  </label>
-
-                  <select
-                    value={selectedLocation}
-                    onChange={(e) => setSelectedLocation(e.target.value)}
-                    className="rounded-lg border border-white/20 bg-green-900 px-3 py-2 text-sm text-white outline-none"
-                  >
-                    {locations.map((place) => (
-                      <option key={place} value={place}>
-                        {place}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                <button
+                  onClick={() => setShowAll(true)}
+                  className="rounded-xl bg-green-700 px-8 py-3 font-bold text-white transition hover:bg-green-900"
+                >
+                  Search
+                </button>
               </div>
 
-              <div className="pointer-events-none absolute -right-12 -top-12 hidden h-80 w-80 rounded-full border-[35px] border-white/10 lg:block" />
-              <div className="pointer-events-none absolute -bottom-32 right-32 hidden h-80 w-80 rounded-full border-[35px] border-white/10 lg:block" />
-            </section>
-
-            {/* CATEGORIES */}
-            <section className="mt-10">
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-lg font-bold">Browse Categories</h2>
-                <span className="text-sm text-gray-500">
-                  Find what you need
-                </span>
-              </div>
-
-              <div className="flex flex-wrap gap-3">
-                {categories.map((item) => (
-                  <button
-                    key={item}
-                    onClick={() => {
-                      setCategory(item);
-                      setShowAll(false);
-                    }}
-                    className={`rounded-full border px-5 py-2.5 text-sm font-semibold transition ${
-                      category === item
-                        ? "border-green-700 bg-green-700 text-white"
-                        : "border-gray-200 bg-white text-gray-600 hover:border-green-600 hover:text-green-700"
-                    }`}
-                  >
-                    {item}
-                  </button>
-                ))}
-              </div>
-            </section>
-
-            {/* SUMMARY CARDS */}
-            <section className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
-                <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-green-100 text-xl">
-                  🛒
-                </div>
-                <p className="text-sm text-gray-500">Products tracked</p>
-                <h3 className="mt-1 text-3xl font-extrabold">06</h3>
-                <p className="mt-2 text-xs text-gray-400">
-                  Demonstration product listings
-                </p>
-              </div>
-
-              <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
-                <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-blue-100 text-xl">
-                  🏪
-                </div>
-                <p className="text-sm text-gray-500">Stores compared</p>
-                <h3 className="mt-1 text-3xl font-extrabold">04</h3>
-                <p className="mt-2 text-xs text-gray-400">
-                  Naivas, Carrefour, Quickmart and Chandarana
-                </p>
-              </div>
-
-              <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
-                <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-yellow-100 text-xl">
-                  💰
-                </div>
-                <p className="text-sm text-gray-500">
-                  Potential savings across listings
-                </p>
-                <h3 className="mt-1 text-3xl font-extrabold text-green-700">
-                  {formatPrice(totalSavings)}
-                </h3>
-                <p className="mt-2 text-xs text-gray-400">
-                  Based on illustrative previous prices
-                </p>
-              </div>
-            </section>
-
-            {/* FEATURED DEALS */}
-            <section className="mt-12">
-              <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-                <div>
-                  <p className="mb-1 text-sm font-semibold text-green-700">
-                    SMART SHOPPING
-                  </p>
-                  <h2 className="text-2xl font-extrabold">Featured Deals</h2>
-                  <p className="mt-1 text-sm text-gray-500">
-                    Compare prices and find where to save.
-                  </p>
-                </div>
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                <label className="text-sm text-green-100">
+                  Your location:
+                </label>
 
                 <select
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value)}
-                  className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm outline-none focus:border-green-600"
+                  value={selectedLocation}
+                  onChange={(e) => setSelectedLocation(e.target.value)}
+                  className="rounded-lg border border-white/20 bg-green-900 px-3 py-2 text-sm text-white outline-none"
                 >
-                  <option value="lowest">Lowest price first</option>
-                  <option value="highest">Highest price first</option>
-                  <option value="name">Product name</option>
+                  {locations.map((place) => (
+                    <option key={place} value={place}>
+                      {place}
+                    </option>
+                  ))}
                 </select>
               </div>
+            </div>
 
-              {displayedProducts.length === 0 ? (
-                <div className="rounded-2xl border border-gray-200 bg-white p-10 text-center">
-                  <div className="mb-3 text-4xl">🔎</div>
-                  <h3 className="font-bold">No products found</h3>
-                  <p className="mt-2 text-sm text-gray-500">
-                    Try another search or choose a different category.
-                  </p>
-                  <button
-                    onClick={() => {
-                      setSearch("");
-                      setCategory("All");
-                    }}
-                    className="mt-4 font-semibold text-green-700"
-                  >
-                    Clear filters
-                  </button>
-                </div>
-              ) : (
-                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                  {displayedProducts.map((product) => {
-                    const savings =
-                      product.previousPrice - product.lowestPrice;
+            <div className="pointer-events-none absolute -right-12 -top-12 hidden h-80 w-80 rounded-full border-[35px] border-white/10 lg:block" />
+            <div className="pointer-events-none absolute -bottom-32 right-32 hidden h-80 w-80 rounded-full border-[35px] border-white/10 lg:block" />
+          </section>
 
-                    return (
-                      <article
-                        key={product.id}
-                        className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
-                      >
-                        <div className="relative flex h-44 items-center justify-center bg-gray-100">
-                          <span className="text-7xl">{product.image}</span>
+          {/* CATEGORIES */}
+          <section className="mt-10">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-lg font-bold">Browse Categories</h2>
+              <span className="text-sm text-gray-500">Find what you need</span>
+            </div>
 
-                          <span className="absolute left-4 top-4 rounded-full bg-green-700 px-3 py-1 text-xs font-bold text-white">
-                            Best price
-                          </span>
+            <div className="flex flex-wrap gap-3">
+              {categories.map((item) => (
+                <button
+                  key={item}
+                  onClick={() => {
+                    setCategory(item);
+                    setShowAll(false);
+                  }}
+                  className={`rounded-full border px-5 py-2.5 text-sm font-semibold transition ${
+                    category === item
+                      ? "border-green-700 bg-green-700 text-white"
+                      : "border-gray-200 bg-white text-gray-600 hover:border-green-600 hover:text-green-700"
+                  }`}
+                >
+                  {item}
+                </button>
+              ))}
+            </div>
+          </section>
 
-                          {savings > 0 && (
-                            <span className="absolute right-4 top-4 rounded-full bg-yellow-100 px-3 py-1 text-xs font-bold text-yellow-800">
-                              Save {formatPrice(savings)}
-                            </span>
-                          )}
-                        </div>
-
-                        <div className="p-5">
-                          <div className="mb-3 flex items-start justify-between gap-3">
-                            <div>
-                              <h3 className="font-bold">{product.name}</h3>
-                              <p className="mt-1 text-sm text-gray-500">
-                                Size: {product.size}
-                              </p>
-                            </div>
-
-                            <span className="rounded-lg bg-gray-100 px-2 py-1 text-xs text-gray-500">
-                              {product.category}
-                            </span>
-                          </div>
-
-                          <div className="rounded-xl bg-green-50 p-4">
-                            <p className="text-xs font-medium text-gray-500">
-                              Lowest available price
-                            </p>
-                            <div className="mt-1 flex items-end justify-between">
-                              <span className="text-2xl font-extrabold text-green-800">
-                                {formatPrice(product.lowestPrice)}
-                              </span>
-                              <span className="text-xs font-semibold text-green-700">
-                                {product.store}
-                              </span>
-                            </div>
-                          </div>
-
-                          <button
-                            onClick={() => openComparison(product)}
-                            className="mt-4 w-full rounded-xl bg-green-700 px-4 py-3 text-sm font-bold text-white transition hover:bg-green-900"
-                          >
-                            Compare Prices
-                          </button>
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
-              )}
-
-              {filteredProducts.length > 3 && (
-                <div className="mt-7 text-center">
-                  <button
-                    onClick={() => setShowAll(!showAll)}
-                    className="rounded-xl border border-green-700 px-7 py-3 text-sm font-bold text-green-700 transition hover:bg-green-50"
-                  >
-                    {showAll ? "Show Less" : "View All Products"}
-                  </button>
-                </div>
-              )}
-            </section>
-
-            {/* RECENT PRICE UPDATES */}
-            <section className="mt-14">
-              <div className="mb-6">
-                <p className="mb-1 text-sm font-semibold text-green-700">
-                  MARKET ACTIVITY
-                </p>
-                <h2 className="text-2xl font-extrabold">
-                  Recent Price Updates
-                </h2>
-                <p className="mt-1 text-sm text-gray-500">
-                  See the latest example prices in our listings.
-                </p>
+          {/* SUMMARY CARDS */}
+          <section className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+              <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-green-100 text-xl">
+                🛒
               </div>
-
-              <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
-                {recentUpdates.map((product, index) => (
-                  <div
-                    key={product.id}
-                    className={`flex flex-wrap items-center justify-between gap-4 p-5 ${
-                      index !== recentUpdates.length - 1
-                        ? "border-b border-gray-100"
-                        : ""
-                    }`}
-                  >
-                    <div className="flex items-center gap-4">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gray-100 text-2xl">
-                        {product.image}
-                      </div>
-
-                      <div>
-                        <h3 className="font-bold">{product.name}</h3>
-                        <p className="mt-1 text-sm text-gray-500">
-                          {product.store} · {product.updated}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-4">
-                      <span className="font-bold text-green-700">
-                        {formatPrice(product.lowestPrice)}
-                      </span>
-
-                      <button
-                        onClick={() => openComparison(product)}
-                        className="text-sm font-semibold text-green-700 hover:underline"
-                      >
-                        Compare
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
-          </>
-        )}
-
-        {/* COMPARE PAGE */}
-        {activePage === "Compare" && (
-          <section>
-            <div className="mb-8">
-              <p className="mb-1 text-sm font-semibold text-green-700">
-                PRICE COMPARISON
-              </p>
-              <h1 className="text-3xl font-extrabold">Compare Products</h1>
-              <p className="mt-2 text-gray-500">
-                Find the best listed price across supermarkets.
+              <p className="text-sm text-gray-500">Products tracked</p>
+              <h3 className="mt-1 text-3xl font-extrabold">06</h3>
+              <p className="mt-2 text-xs text-gray-400">
+                Demonstration product listings
               </p>
             </div>
 
-            <div className="mb-6 flex flex-col gap-4 sm:flex-row">
-              <input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search for a product..."
-                className="flex-1 rounded-xl border border-gray-200 bg-white px-4 py-3 outline-none focus:border-green-600"
-              />
+            <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+              <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-blue-100 text-xl">
+                🏪
+              </div>
+              <p className="text-sm text-gray-500">Stores compared</p>
+              <h3 className="mt-1 text-3xl font-extrabold">04</h3>
+              <p className="mt-2 text-xs text-gray-400">
+                Naivas, Carrefour, Quickmart and Chandarana
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+              <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-yellow-100 text-xl">
+                💰
+              </div>
+              <p className="text-sm text-gray-500">
+                Potential savings across listings
+              </p>
+              <h3 className="mt-1 text-3xl font-extrabold text-green-700">
+                {formatPrice(totalSavings)}
+              </h3>
+              <p className="mt-2 text-xs text-gray-400">
+                Based on illustrative previous prices
+              </p>
+            </div>
+          </section>
+
+          {/* FEATURED DEALS */}
+          <section className="mt-12">
+            <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="mb-1 text-sm font-semibold text-green-700">
+                  SMART SHOPPING
+                </p>
+                <h2 className="text-2xl font-extrabold">Featured Deals</h2>
+                <p className="mt-1 text-sm text-gray-500">
+                  Compare prices and find where to save.
+                </p>
+              </div>
 
               <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className="rounded-xl border border-gray-200 bg-white px-4 py-3 outline-none"
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm outline-none focus:border-green-600"
               >
-                {categories.map((item) => (
-                  <option key={item} value={item}>
-                    {item}
-                  </option>
-                ))}
+                <option value="lowest">Lowest price first</option>
+                <option value="highest">Highest price first</option>
+                <option value="name">Product name</option>
               </select>
             </div>
 
-            <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white">
-              <table className="w-full min-w-[650px] text-left text-sm">
-                <thead className="bg-gray-100 text-gray-600">
-                  <tr>
-                    <th className="p-4">Product</th>
-                    <th className="p-4">Lowest price</th>
-                    <th className="p-4">Store</th>
-                    <th className="p-4">Action</th>
-                  </tr>
-                </thead>
+            {displayedProducts.length === 0 ? (
+              <div className="rounded-2xl border border-gray-200 bg-white p-10 text-center">
+                <div className="mb-3 text-4xl">🔎</div>
+                <h3 className="font-bold">No products found</h3>
+                <p className="mt-2 text-sm text-gray-500">
+                  Try another search or choose a different category.
+                </p>
+                <button
+                  onClick={() => {
+                    setSearch("");
+                    setCategory("All");
+                  }}
+                  className="mt-4 font-semibold text-green-700"
+                >
+                  Clear filters
+                </button>
+              </div>
+            ) : (
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {displayedProducts.map((product) => {
+                  const savings = product.previousPrice - product.lowestPrice;
 
-                <tbody>
-                  {filteredProducts.map((product) => (
-                    <tr key={product.id} className="border-t border-gray-100">
-                      <td className="p-4">
-                        <div className="flex items-center gap-3">
-                          <span className="text-2xl">{product.image}</span>
+                  return (
+                    <article
+                      key={product.id}
+                      className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
+                    >
+                      <div className="relative flex h-44 items-center justify-center bg-gray-100">
+                        <span className="text-7xl">{product.image}</span>
+
+                        <span className="absolute left-4 top-4 rounded-full bg-green-700 px-3 py-1 text-xs font-bold text-white">
+                          Best price
+                        </span>
+
+                        {savings > 0 && (
+                          <span className="absolute right-4 top-4 rounded-full bg-yellow-100 px-3 py-1 text-xs font-bold text-yellow-800">
+                            Save {formatPrice(savings)}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="p-5">
+                        <div className="mb-3 flex items-start justify-between gap-3">
                           <div>
-                            <p className="font-bold">{product.name}</p>
-                            <p className="text-xs text-gray-500">
-                              {product.size}
+                            <h3 className="font-bold">{product.name}</h3>
+                            <p className="mt-1 text-sm text-gray-500">
+                              Size: {product.size}
                             </p>
                           </div>
+
+                          <span className="rounded-lg bg-gray-100 px-2 py-1 text-xs text-gray-500">
+                            {product.category}
+                          </span>
                         </div>
+
+                        <div className="rounded-xl bg-green-50 p-4">
+                          <p className="text-xs font-medium text-gray-500">
+                            Lowest available price
+                          </p>
+                          <div className="mt-1 flex items-end justify-between">
+                            <span className="text-2xl font-extrabold text-green-800">
+                              {formatPrice(product.lowestPrice)}
+                            </span>
+                            <span className="text-xs font-semibold text-green-700">
+                              {product.store}
+                            </span>
+                          </div>
+                        </div>
+
+                        <button
+                          onClick={() => openComparison(product)}
+                          className="mt-4 w-full rounded-xl bg-green-700 px-4 py-3 text-sm font-bold text-white transition hover:bg-green-900"
+                        >
+                          Compare Prices
+                        </button>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+
+            {filteredProducts.length > 3 && (
+              <div className="mt-7 text-center">
+                <button
+                  onClick={() => setShowAll(!showAll)}
+                  className="rounded-xl border border-green-700 px-7 py-3 text-sm font-bold text-green-700 transition hover:bg-green-50"
+                >
+                  {showAll ? "Show Less" : "View All Products"}
+                </button>
+              </div>
+            )}
+          </section>
+
+          {/* RECENT PRICE UPDATES */}
+          <section className="mt-14">
+            <div className="mb-6">
+              <p className="mb-1 text-sm font-semibold text-green-700">
+                MARKET ACTIVITY
+              </p>
+              <h2 className="text-2xl font-extrabold">Recent Price Updates</h2>
+              <p className="mt-1 text-sm text-gray-500">
+                See the latest example prices in our listings.
+              </p>
+            </div>
+
+            <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+              {recentUpdates.map((product, index) => (
+                <div
+                  key={product.id}
+                  className={`flex flex-wrap items-center justify-between gap-4 p-5 ${
+                    index !== recentUpdates.length - 1
+                      ? "border-b border-gray-100"
+                      : ""
+                  }`}
+                >
+                  <div className="flex items-center gap-4">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gray-100 text-2xl">
+                      {product.image}
+                    </div>
+
+                    <div>
+                      <h3 className="font-bold">{product.name}</h3>
+                      <p className="mt-1 text-sm text-gray-500">
+                        {product.store} · {product.updated}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-4">
+                    <span className="font-bold text-green-700">
+                      {formatPrice(product.lowestPrice)}
+                    </span>
+
+                    <button
+                      onClick={() => openComparison(product)}
+                      className="text-sm font-semibold text-green-700 hover:underline"
+                    >
+                      Compare
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        </>
+      )}
+
+      {/* COMPARE PAGE */}
+      {activePage === "Compare" && (
+        <section>
+          <div className="mb-8">
+            <p className="mb-1 text-sm font-semibold text-green-700">
+              PRICE COMPARISON
+            </p>
+            <h1 className="text-3xl font-extrabold">Compare Products</h1>
+            <p className="mt-2 text-gray-500">
+              Find the best listed price across supermarkets.
+            </p>
+          </div>
+
+          <div className="mb-6 flex flex-col gap-4 sm:flex-row">
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search for a product..."
+              className="flex-1 rounded-xl border border-gray-200 bg-white px-4 py-3 outline-none focus:border-green-600"
+            />
+
+            <select
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              className="rounded-xl border border-gray-200 bg-white px-4 py-3 outline-none"
+            >
+              {categories.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white">
+            <table className="w-full min-w-[650px] text-left text-sm">
+              <thead className="bg-gray-100 text-gray-600">
+                <tr>
+                  <th className="p-4">Product</th>
+                  <th className="p-4">Lowest price</th>
+                  <th className="p-4">Store</th>
+                  <th className="p-4">Action</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {filteredProducts.map((product) => (
+                  <tr key={product.id} className="border-t border-gray-100">
+                    <td className="p-4">
+                      <div className="flex items-center gap-3">
+                        <span className="text-2xl">{product.image}</span>
+                        <div>
+                          <p className="font-bold">{product.name}</p>
+                          <p className="text-xs text-gray-500">{product.size}</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="p-4 font-bold text-green-700">
+                      {formatPrice(product.lowestPrice)}
+                    </td>
+                    <td className="p-4">{product.store}</td>
+                    <td className="p-4">
+                      <button
+                        onClick={() => openComparison(product)}
+                        className="font-semibold text-green-700 hover:underline"
+                      >
+                        View prices
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+
+            {filteredProducts.length === 0 && (
+              <p className="p-8 text-center text-gray-500">
+                No matching products found.
+              </p>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* HISTORY PAGE */}
+      {activePage === "History" && (
+        <section>
+          <div className="mb-8">
+            <p className="mb-1 text-sm font-semibold text-green-700">
+              PRICE HISTORY
+            </p>
+            <h1 className="text-3xl font-extrabold">Price History</h1>
+            <p className="mt-2 text-gray-500">
+              Review the example prices and previous listed prices.
+            </p>
+          </div>
+
+          <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white">
+            <table className="w-full min-w-[650px] text-left text-sm">
+              <thead className="bg-gray-100 text-gray-600">
+                <tr>
+                  <th className="p-4">Product</th>
+                  <th className="p-4">Previous price</th>
+                  <th className="p-4">Current price</th>
+                  <th className="p-4">Difference</th>
+                  <th className="p-4">Last update</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {products.map((product) => {
+                  const difference =
+                    product.previousPrice - product.lowestPrice;
+
+                  return (
+                    <tr key={product.id} className="border-t border-gray-100">
+                      <td className="p-4 font-bold">{product.name}</td>
+                      <td className="p-4 text-gray-500">
+                        {formatPrice(product.previousPrice)}
                       </td>
                       <td className="p-4 font-bold text-green-700">
                         {formatPrice(product.lowestPrice)}
                       </td>
-                      <td className="p-4">{product.store}</td>
-                      <td className="p-4">
-                        <button
-                          onClick={() => openComparison(product)}
-                          className="font-semibold text-green-700 hover:underline"
-                        >
-                          View prices
-                        </button>
+                      <td className="p-4 font-semibold text-green-700">
+                        -{formatPrice(difference)}
                       </td>
+                      <td className="p-4 text-gray-500">{product.updated}</td>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-
-              {filteredProducts.length === 0 && (
-                <p className="p-8 text-center text-gray-500">
-                  No matching products found.
-                </p>
-              )}
-            </div>
-          </section>
-        )}
-
-        {/* HISTORY PAGE */}
-        {activePage === "History" && (
-          <section>
-            <div className="mb-8">
-              <p className="mb-1 text-sm font-semibold text-green-700">
-                PRICE HISTORY
-              </p>
-              <h1 className="text-3xl font-extrabold">Price History</h1>
-              <p className="mt-2 text-gray-500">
-                Review the example prices and previous listed prices.
-              </p>
-            </div>
-
-            <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white">
-              <table className="w-full min-w-[650px] text-left text-sm">
-                <thead className="bg-gray-100 text-gray-600">
-                  <tr>
-                    <th className="p-4">Product</th>
-                    <th className="p-4">Previous price</th>
-                    <th className="p-4">Current price</th>
-                    <th className="p-4">Difference</th>
-                    <th className="p-4">Last update</th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {products.map((product) => {
-                    const difference =
-                      product.previousPrice - product.lowestPrice;
-
-                    return (
-                      <tr
-                        key={product.id}
-                        className="border-t border-gray-100"
-                      >
-                        <td className="p-4 font-bold">{product.name}</td>
-                        <td className="p-4 text-gray-500">
-                          {formatPrice(product.previousPrice)}
-                        </td>
-                        <td className="p-4 font-bold text-green-700">
-                          {formatPrice(product.lowestPrice)}
-                        </td>
-                        <td className="p-4 font-semibold text-green-700">
-                          -{formatPrice(difference)}
-                        </td>
-                        <td className="p-4 text-gray-500">
-                          {product.updated}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </section>
-        )}
-      </main>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
 
       {/* PRICE COMPARISON MODAL */}
       {selectedProduct && (
@@ -772,16 +693,14 @@ function Dashboard() {
                       )}
                     </div>
 
-                    <p className="font-extrabold">
-                      {formatPrice(item.price)}
-                    </p>
+                    <p className="font-extrabold">{formatPrice(item.price)}</p>
                   </div>
                 ))}
             </div>
 
             <p className="mt-5 text-xs leading-relaxed text-gray-400">
-              Demonstration prices for the Bajeti Bora prototype. Confirm
-              prices with the supermarket before purchasing.
+              Demonstration prices for the Bajeti Bora prototype. Confirm prices
+              with the supermarket before purchasing.
             </p>
 
             <button
@@ -794,8 +713,8 @@ function Dashboard() {
         </div>
       )}
 
-      {/* CENTRED FOOTER */}
-      <footer className="mt-16 bg-gray-900 text-white">
+      {/* FOOTER (NOW WITH WORKING LINKS) */}
+      <footer className="mt-16 rounded-3xl bg-gray-900 text-white">
         <div className="mx-auto grid max-w-7xl grid-cols-1 justify-items-center gap-10 px-5 py-14 text-center md:grid-cols-3 lg:px-8">
           <div className="flex flex-col items-center text-center">
             <h2 className="text-2xl font-extrabold">
@@ -812,18 +731,20 @@ function Dashboard() {
             <h3 className="mb-4 font-bold">Quick Links</h3>
 
             <div className="flex flex-col items-center gap-3 text-sm text-gray-400">
-              {["Home", "Compare", "History"].map((page) => (
-                <button
-                  key={page}
-                  onClick={() => {
-                    navigateToPage(page);
-                    window.scrollTo({ top: 0, behavior: "smooth" });
-                  }}
-                  className="transition hover:text-green-400"
-                >
-                  {page}
-                </button>
-              ))}
+              {["Home", "Compare", "History", "Calculator", "Trends"].map(
+                (page) => (
+                  <button
+                    key={page}
+                    onClick={() => {
+                      navigateToPage(page);
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }}
+                    className="transition hover:text-green-400"
+                  >
+                    {page}
+                  </button>
+                )
+              )}
             </div>
           </div>
 
@@ -832,7 +753,7 @@ function Dashboard() {
 
             <p className="max-w-xs text-sm leading-relaxed text-gray-400">
               Helping Kenyan shoppers make informed purchasing decisions
-              through price transparency.
+              through transparent price comparisons and inflation data.
             </p>
           </div>
         </div>
@@ -841,7 +762,7 @@ function Dashboard() {
           © {new Date().getFullYear()} Bajeti Bora. All rights reserved.
         </div>
       </footer>
-    </div>
+    </main>
   );
 }
 

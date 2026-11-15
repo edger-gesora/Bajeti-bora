@@ -10,6 +10,19 @@ This repository holds the React frontend. The Flask backend and database are dev
 
 The frontend currently includes these pages and components:
 
+
+# Bajeti Bora
+
+> Make every shilling of your salary work harder.
+
+Bajeti Bora is a web app that helps people in Kenya make their monthly income go further. Many people run short before the month ends because of rising prices, hidden borrowing fees, and no safety cushion. Bajeti Bora gives them simple tools to see where their money goes and to spend it better.
+
+This repository holds the React frontend. The Flask backend and database are developed alongside it.
+
+# Features
+
+The frontend currently includes these pages and components:
+
 # Page                                     What it does
 Dashboard                   Shows key figures at a glance using stat cards
 Inflation Calculator        Shows how rising prices affect the value of money

@@ -46,27 +46,30 @@ function NotFound() {
 
 
 export default function App() {
+
+import { Routes, Route, Navigate } from "react-router-dom";
+import Navbar from "./components/Navbar";
+import Dashboard from "./pages/Dashboard";
+import InflationCalculator from "./pages/InflationCalculator";
+import Trends from "./pages/Trends";
+
+function App() {
   return (
     <div className="min-h-screen bg-gray-50">
-      <header className="bg-white shadow-sm">
-        <nav className="mx-auto flex max-w-4xl flex-wrap items-center gap-2 p-3">
-          <span className="mr-4 text-lg font-bold text-green-700">Bajeti Bora</span>
-          <NavLink to="/" end className={linkClass}>Dashboard</NavLink>
-          <NavLink to="/calculator" className={linkClass}>Calculator</NavLink>
-          <NavLink to="/trends" className={linkClass}>Trends</NavLink>
-        </nav>
-      </header>
-
-      <main className="mx-auto max-w-4xl p-4">
-        <Routes>
-          <Route path="/" element={<Dashboard />} />
-          <Route path="/calculator" element={<InflationCalculator />} />
-          <Route path="/trends" element={<Trends />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </main>
+      <Navbar />
+      <Routes>
+        <Route path="/" element={<Dashboard />} />
+        <Route path="/compare" element={<Dashboard />} />
+        <Route path="/history" element={<Dashboard />} />
+        <Route path="/calculator" element={<InflationCalculator />} />
+        <Route path="/trends" element={<Trends />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
     </div>
-  )
+  );
 }
 
+
 export default App;
+
+

@@ -112,3 +112,12 @@ Project Documents
 Problem statement, user stories, and sprint backlog are kept by the team in the project board.
 License
 
+# API used
+
+https://api.worldbank.org/v2/country/KEN/indicator/FP.CPI.TOTL.ZG?format=json&per_page=60
+
+
+# LIVE DEMO link
+
+https://magical-brigadeiros-61557a.netlify.app/
+

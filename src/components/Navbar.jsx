@@ -24,6 +24,7 @@ export default function Navbar() {
           </span>
         </Link>
 
+        {/* DESKTOP NAVIGATION */}
         <nav className="hidden items-center gap-6 md:flex">
           {links.map((link) => (
             <Link
@@ -49,6 +50,23 @@ export default function Navbar() {
             U
           </button>
         </div>
+      </div>
+
+      {/* MOBILE NAVIGATION (SCROLLABLE) */}
+      <div className="flex overflow-x-auto border-t border-gray-100 px-5 py-3 gap-6 md:hidden">
+        {links.map((link) => (
+          <Link
+            key={link.name}
+            to={link.path}
+            className={`text-sm font-semibold whitespace-nowrap transition ${
+              currentPath === link.path
+                ? "text-green-700"
+                : "text-gray-500"
+            }`}
+          >
+            {link.name}
+          </Link>
+        ))}
       </div>
     </header>
   );

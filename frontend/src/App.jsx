@@ -12,7 +12,8 @@ export default function App() {
   return (
     <div className="min-h-screen bg-gray-50">
       <Navbar />
-      <main className="mx-auto max-w-4xl p-4">
+      {/* Removed the max-w-4xl and p-4 so the Dashboard can stretch full width like Phase 1 */}
+      <main>
         <Routes>
           <Route path="/" element={<Dashboard />} />
           <Route path="/compare" element={<Dashboard />} />

@@ -3,7 +3,6 @@ import Navbar from "./components/Navbar";
 import Dashboard from "./pages/Dashboard";
 import InflationCalculator from "./pages/InflationCalculator";
 import Trends from "./pages/Trends";
-import "./App.css";
 
 function NotFound() {
   return <p className="p-6 text-center text-gray-600">Page not found.</p>;

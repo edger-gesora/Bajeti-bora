@@ -1,25 +1,24 @@
 from flask import Flask
-from flask_cors import CORS
-from config import Config
-from app.extensions import db, migrate, jwt
+from config import DevConfig
+from app.extensions import db, migrate, jwt, ma, bcrypt, cors
 
-
-def create_app(config_class=Config):
+def create_app(config_class=DevConfig):
     app = Flask(__name__)
     app.config.from_object(config_class)
 
     db.init_app(app)
     migrate.init_app(app, db)
     jwt.init_app(app)
-    CORS(app, origins=app.config["CORS_ORIGINS"])
+    ma.init_app(app)
+    bcrypt.init_app(app)
 
-    from app import models  # noqa: F401
+    cors.init_app(app, resources={r"/api/*": {"origins": app.cpnfig["CORS_ORIGINS"]}} if hasattr(app.config, "CORS_ORIGINS") else "*")
 
-    @app.get("/api/health")
-    def health():
-        return {"status": "ok"}
+    from app.routes.health import health_bp
+    app.register_blueprint(health_bp)
 
-    from app.utils.errors import register_error_handlers
-    register_error_handlers(app)
-    
+    @app.route("/")
+    def index():
+        return {"message": "Bajeti Bora API is running"}
+
     return app

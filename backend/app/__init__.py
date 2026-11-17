@@ -1,6 +1,7 @@
 from flask import Flask
 from config import DevConfig
 from app.extensions import db, migrate, jwt, ma, bcrypt, cors
+from app import models
 
 def create_app(config_class=DevConfig):
     app = Flask(__name__)
@@ -15,10 +16,9 @@ def create_app(config_class=DevConfig):
     cors.init_app(app, resources={r"/api/*": {"origins": app.cpnfig["CORS_ORIGINS"]}} if hasattr(app.config, "CORS_ORIGINS") else "*")
 
     from app.routes.health import health_bp
-    app.register_blueprint(health_bp)
+    app.register_blueprint(health_bp, url_prefix="/api")
 
     @app.route("/")
     def index():
         return {"message": "Bajeti Bora API is running"}
-
     return app

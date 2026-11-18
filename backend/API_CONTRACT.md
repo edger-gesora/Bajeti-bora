@@ -1,4 +1,3 @@
- feat/backend-savings
 # Savings goals (emergency fund)
 
 All endpoints need the header `Authorization: Bearer <token>`. Each user only sees and changes their own goals. A goal that belongs to someone else returns 404, the same as one that does not exist. Amounts are whole shillings (KSh), never decimals.

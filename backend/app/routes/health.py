@@ -14,4 +14,4 @@ def readiness_check():
         db.session.execute(text("SELECT 1"))
         return {"status": "ok", "database":  "connected"}
     except Exception as e:
-        return {"status": "error", "databse": "disconnected", "details": str(e)}, 503
+        return {"status": "error", "database": "disconnected", "details": str(e)}, 503

@@ -1,5 +1,6 @@
+import datetime as dt
 from app.extensions import db
-from datetime import datetime, date
+
 
 class Transaction(db.Model):
     __tablename__ = "transactions"
@@ -10,5 +11,9 @@ class Transaction(db.Model):
     amount = db.Column(db.Float, nullable=False)
     category = db.Column(db.String(80), nullable=False)
     description = db.Column(db.String(255), nullable=True)
-    trans_date = db.Column(db.Date, default=date.today, nullable=False)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    trans_date = db.Column(db.Date, default=dt.date.today, nullable=False)
+    created_at = db.Column(db.DateTime, default=dt.datetime.utcnow)
+
+    @property
+    def date(self):
+        return self.trans_date

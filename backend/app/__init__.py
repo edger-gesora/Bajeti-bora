@@ -14,14 +14,17 @@ def create_app(config_class=DevConfig):
     ma.init_app(app)
     bcrypt.init_app(app)
 
-    cors.init_app(app, resources={r"/api/*": {"origins": app.cpnfig["CORS_ORIGINS"]}} if hasattr(app.config, "CORS_ORIGINS") else "*")
+    cors.init_app(
+        app,
+        resources={r"/api/*": {"origins": app.config["CORS_ORIGINS"]}},
+    )
 
     from app.routes.health import health_bp
     app.register_blueprint(health_bp, url_prefix="/api")
-
     app.register_blueprint(transactions_bp, url_prefix="/api")
 
     @app.route("/")
     def index():
         return {"message": "Bajeti Bora API is running"}
+
     return app

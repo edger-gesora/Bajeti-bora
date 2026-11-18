@@ -8,7 +8,7 @@ def not_blank(value):
 
 
 class SavingsGoalSchema(ma.Schema):
-    # Read-only fields: the API sends these back but never accepts them 
+    # Read-only fields: the API sends these back but never accepts them
     id = fields.Integer(dump_only=True)
     current_amount = fields.Integer(dump_only=True)
     progress_percent = fields.Integer(dump_only=True)
@@ -30,17 +30,18 @@ class SavingsGoalSchema(ma.Schema):
     daily_amount = fields.Integer(
         allow_none=True,
         strict=True,
-        validate=validate.Range(min=1, error="Must be greater than 0.")
+        validate=validate.Range(min=1, error="Must be greater than 0."),
     )
+
 
 class ContributeSchema(ma.Schema):
     amount = fields.Integer(
         required=True,
         strict=True,
-        validate=validate.Range(min=1, error="Must be greater than 0.")
+        validate=validate.Range(min=1, error="Must be greater than 0."),
     )
 
 
 savings_goal_schema = SavingsGoalSchema()
-savings_goal_schema = SavingsGoalSchema(many=True)
+savings_goals_schema = SavingsGoalSchema(many=True)
 contribute_schema = ContributeSchema()

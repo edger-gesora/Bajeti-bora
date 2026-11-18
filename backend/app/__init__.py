@@ -3,6 +3,7 @@ from config import DevConfig
 from app.extensions import db, migrate, jwt, ma, bcrypt, cors
 from app import models
 from app.routes.transactions import transactions_bp
+from app.routes.savings_goals import savings_goals_bp
 
 def create_app(config_class=DevConfig):
     app = Flask(__name__)
@@ -22,6 +23,7 @@ def create_app(config_class=DevConfig):
     from app.routes.health import health_bp
     app.register_blueprint(health_bp, url_prefix="/api")
     app.register_blueprint(transactions_bp, url_prefix="/api")
+    app.register_blueprint(savings_goals_bp, url_prefix="/api")
 
     @app.route("/")
     def index():

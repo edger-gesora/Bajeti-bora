@@ -1,11 +1,18 @@
+
 from flask import Flask
 from config import DevConfig
 from app.extensions import db, migrate, jwt, ma, bcrypt, cors
 from app import models
 
+
 def create_app(config_class=DevConfig):
     app = Flask(__name__)
-    app.config.from_object(config_class)
+
+    if isinstance(config_class, dict):
+        app.config.from_object(DevConfig)
+        app.config.update(config_class)
+    else:
+        app.config.from_object(config_class)
 
     # 1. Initialize extensions with the app
     db.init_app(app)
@@ -13,7 +20,7 @@ def create_app(config_class=DevConfig):
     jwt.init_app(app)
     ma.init_app(app)
     bcrypt.init_app(app)
-    
+
     # 2. Configure CORS
     cors.init_app(app, resources={r"/api/*": {"origins": "*"}})
 
@@ -25,7 +32,6 @@ def create_app(config_class=DevConfig):
     from app.routes.debts import debts_bp
     from app.routes.auth import auth_bp
     from app.routes.dashboard import dashboard_bp
-    # Note: Jeff's auth_bp and dashboard_bp will go here once we merge his PR
 
     app.register_blueprint(health_bp, url_prefix="/api")
     app.register_blueprint(transactions_bp, url_prefix="/api")

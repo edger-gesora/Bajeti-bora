@@ -23,6 +23,8 @@ def create_app(config_class=DevConfig):
     from app.routes.savings_goals import savings_goals_bp
     from app.routes.products import products_bp
     from app.routes.debts import debts_bp
+    from app.routes.auth import auth_bp
+    from app.routes.dashboard import dashboard_bp
     # Note: Jeff's auth_bp and dashboard_bp will go here once we merge his PR
 
     app.register_blueprint(health_bp, url_prefix="/api")
@@ -30,6 +32,8 @@ def create_app(config_class=DevConfig):
     app.register_blueprint(savings_goals_bp, url_prefix="/api")
     app.register_blueprint(products_bp, url_prefix="/api")
     app.register_blueprint(debts_bp, url_prefix="/api")
+    app.register_blueprint(auth_bp, url_prefix="/api")
+    app.register_blueprint(dashboard_bp, url_prefix="/api")
 
     @app.route("/")
     def index():

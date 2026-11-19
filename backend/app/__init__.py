@@ -5,26 +5,39 @@ from app.extensions import db, migrate, jwt, ma, bcrypt, cors
 from app import models
 
 
-def create_app(config_class=DevConfig):
+def create_app(config_class=DevConfig, test_config=None):
     app = Flask(__name__)
 
+    # Support create_app(test_config) as well as
+    # create_app(test_config=...) for automated tests.
     if isinstance(config_class, dict):
-        app.config.from_object(DevConfig)
-        app.config.update(config_class)
-    else:
-        app.config.from_object(config_class)
+        test_config = config_class
+        config_class = DevConfig
 
-    # 1. Initialize extensions with the app
+    app.config.from_object(config_class)
+
+    # Apply test overrides BEFORE initializing extensions.
+    if test_config:
+        app.config.update(test_config)
+
+    # Initialize extensions
     db.init_app(app)
     migrate.init_app(app, db)
     jwt.init_app(app)
     ma.init_app(app)
     bcrypt.init_app(app)
 
-    # 2. Configure CORS
-    cors.init_app(app, resources={r"/api/*": {"origins": "*"}})
+    # Configure CORS
+    cors.init_app(
+        app,
+        resources={
+            r"/api/*": {
+                "origins": app.config.get("CORS_ORIGINS", "*")
+            }
+        }
+    )
 
-    # 3. Register Blueprints
+    # Register Blueprints
     from app.routes.health import health_bp
     from app.routes.transactions import transactions_bp
     from app.routes.savings_goals import savings_goals_bp

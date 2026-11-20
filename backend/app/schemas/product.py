@@ -1,4 +1,4 @@
-from marshmallow import Schema, fields, validate, validates_schema, ValidationError
+from marshmallow import Schema, fields, validate
 
 ALLOWED_CATEGORIES = [
     "Food",
@@ -47,11 +47,6 @@ class ProductSchema(Schema):
     is_essential = fields.Bool(load_default=False)
     reported_by = fields.Str(dump_only=True)
     created_at = fields.DateTime(format="iso", dump_only=True)
-
-    @validates_schema
-    def reject_client_user_id(self, data, **kwargs):
-        if "user_id" in self.context.get("raw_input", {}):
-            raise ValidationError({"user_id": ["Setting user_id in request body is not allowed."]})
 
 
 product_schema = ProductSchema()

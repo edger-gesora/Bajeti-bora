@@ -1,6 +1,7 @@
 import datetime as dt
 from app.extensions import db
 
+
 class SavingsGoal(db.Model):
     __tablename__ = "savings_goals"
 

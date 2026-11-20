@@ -1,15 +1,30 @@
+import datetime as dt
+from decimal import Decimal
+
 from flask import Blueprint, request
 from flask_jwt_extended import jwt_required, get_jwt_identity
+
 from app.extensions import db
 from app.models.savings_goal import SavingsGoal
 from app.schemas.savings_goal import (
     savings_goal_schema,
     savings_goals_schema,
     contribute_schema,
+    withdraw_schema,
 )
 from app.utils.responses import success_response, paginated_response, error_response
 
 savings_goals_bp = Blueprint("savings_goals", __name__)
+
+
+def to_money(value):
+    """Turn a JSON number into an exact 2-decimal Decimal."""
+    return Decimal(str(value)).quantize(Decimal("0.01"))
+
+
+def utc_now():
+    return dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
+
 
 def get_owned_goal(goal_id, lock=False):
     current_user_id = int(get_jwt_identity())
@@ -17,6 +32,7 @@ def get_owned_goal(goal_id, lock=False):
     if lock:
         query = query.with_for_update()
     return query.first()
+
 
 @savings_goals_bp.route("/savings-goals", methods=["POST"])
 @jwt_required()
@@ -31,18 +47,26 @@ def create_savings_goal():
 
     data = savings_goal_schema.load(json_data)
 
+    window = data.get("withdrawal_window_days")
+    if data["goal_type"] == "emergency" and window is None:
+        window = 3  # contract default for emergency goals
+
     goal = SavingsGoal(
         user_id=int(get_jwt_identity()),
-        title=data["title"].strip(), # Changed to title
-        target_amount=data["target_amount"],
-        current_amount=0,
-        daily_amount=data.get("daily_amount"),
+        title=data["title"].strip(),
+        goal_type=data["goal_type"],
+        frequency=data["frequency"],
+        withdrawal_window_days=window,
+        target_amount=to_money(data["target_amount"]),
+        saved_amount=Decimal("0.00"),
+        deadline=data.get("deadline"),
     )
 
     db.session.add(goal)
     db.session.commit()
 
     return success_response(savings_goal_schema.dump(goal), 201)
+
 
 @savings_goals_bp.route("/savings-goals", methods=["GET"])
 @jwt_required()
@@ -63,6 +87,7 @@ def get_savings_goals():
         total=pagination.total,
     )
 
+
 @savings_goals_bp.route("/savings-goals/<int:goal_id>", methods=["GET"])
 @jwt_required()
 def get_savings_goal(goal_id):
@@ -70,6 +95,7 @@ def get_savings_goal(goal_id):
     if not goal:
         return error_response("Savings goal not found", 404)
     return success_response(savings_goal_schema.dump(goal), 200)
+
 
 @savings_goals_bp.route("/savings-goals/<int:goal_id>", methods=["PUT"])
 @jwt_required()
@@ -87,17 +113,23 @@ def update_savings_goal(goal_id):
         return error_response("Validation failed.", 400, details=errors)
 
     data = savings_goal_schema.load(json_data, partial=True)
-    
-    # Changed to title
+
     if "title" in data:
         goal.title = data["title"].strip()
     if "target_amount" in data:
-        goal.target_amount = data["target_amount"]
-    if "daily_amount" in data:
-        goal.daily_amount = data["daily_amount"]
+        goal.target_amount = to_money(data["target_amount"])
+    if "goal_type" in data:
+        goal.goal_type = data["goal_type"]
+    if "frequency" in data:
+        goal.frequency = data["frequency"]
+    if "withdrawal_window_days" in data:
+        goal.withdrawal_window_days = data["withdrawal_window_days"]
+    if "deadline" in data:
+        goal.deadline = data["deadline"]
 
     db.session.commit()
     return success_response(savings_goal_schema.dump(goal), 200)
+
 
 @savings_goals_bp.route("/savings-goals/<int:goal_id>", methods=["DELETE"])
 @jwt_required()
@@ -110,7 +142,8 @@ def delete_savings_goal(goal_id):
     db.session.commit()
     return "", 204
 
-@savings_goals_bp.route("/savings-goals/<int:goal_id>/contribute", methods=["PATCH"])
+
+@savings_goals_bp.route("/savings-goals/<int:goal_id>/contribute", methods=["POST"])
 @jwt_required()
 def contribute_to_savings_goal(goal_id):
     json_data = request.get_json(silent=True)
@@ -123,11 +156,48 @@ def contribute_to_savings_goal(goal_id):
 
     data = contribute_schema.load(json_data)
     goal = get_owned_goal(goal_id, lock=True)
-    
     if not goal:
         return error_response("Savings goal not found", 404)
 
-    goal.current_amount += data["amount"]
+    goal.saved_amount = goal.saved_amount + to_money(data["amount"])
+    db.session.commit()
+
+    return success_response(savings_goal_schema.dump(goal), 200)
+
+
+@savings_goals_bp.route("/savings-goals/<int:goal_id>/withdraw", methods=["POST"])
+@jwt_required()
+def withdraw_from_savings_goal(goal_id):
+    json_data = request.get_json(silent=True)
+    if not json_data:
+        return error_response("No input data provided", 400)
+
+    errors = withdraw_schema.validate(json_data)
+    if errors:
+        return error_response("Validation failed.", 400, details=errors)
+
+    data = withdraw_schema.load(json_data)
+    goal = get_owned_goal(goal_id, lock=True)
+    if not goal:
+        return error_response("Savings goal not found", 404)
+
+    amount = to_money(data["amount"])
+    if amount > goal.saved_amount:
+        return error_response("Insufficient saved funds.", 400)
+
+    # Cooldown: only applies when the goal has a withdrawal window set
+    window = goal.withdrawal_window_days
+    if window and goal.last_withdrawal_at:
+        next_allowed = goal.last_withdrawal_at + dt.timedelta(days=window)
+        if utc_now() < next_allowed:
+            return error_response(
+                "Withdrawal window has not elapsed yet.",
+                400,
+                details={"next_allowed_at": [next_allowed.isoformat()]},
+            )
+
+    goal.saved_amount = goal.saved_amount - amount
+    goal.last_withdrawal_at = utc_now()
     db.session.commit()
 
     return success_response(savings_goal_schema.dump(goal), 200)

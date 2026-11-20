@@ -15,7 +15,6 @@ def get_owned_product(product_id):
 
 
 @products_bp.route("/products", methods=["GET"])
-@jwt_required()
 def list_products():
     page = request.args.get("page", 1, type=int)
     per_page = min(request.args.get("per_page", 20, type=int), 100)
@@ -95,7 +94,6 @@ def create_product():
 
 
 @products_bp.route("/products/<int:product_id>", methods=["GET"])
-@jwt_required()
 def get_product(product_id):
     # Any logged-in user can read a single crowd-sourced product
     product = Product.query.get(product_id)

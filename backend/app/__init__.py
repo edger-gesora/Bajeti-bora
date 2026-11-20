@@ -43,16 +43,16 @@ def create_app(config_class=DevConfig, test_config=None):
     from app.routes.savings_goals import savings_goals_bp
     from app.routes.products import products_bp
     from app.routes.debts import debts_bp
-    # from app.routes.auth import auth_bp
-    # from app.routes.dashboard import dashboard_bp
+    from app.routes.auth import auth_bp
+    from app.routes.dashboard import dashboard_bp
 
     app.register_blueprint(health_bp, url_prefix="/api")
     app.register_blueprint(transactions_bp, url_prefix="/api")
     app.register_blueprint(savings_goals_bp, url_prefix="/api")
     app.register_blueprint(products_bp, url_prefix="/api")
     app.register_blueprint(debts_bp, url_prefix="/api")
-    # app.register_blueprint(auth_bp, url_prefix="/api")
-    # app.register_blueprint(dashboard_bp, url_prefix="/api")
+    app.register_blueprint(auth_bp, url_prefix="/api")
+    app.register_blueprint(dashboard_bp, url_prefix="/api")
 
     @app.route("/")
     def index():

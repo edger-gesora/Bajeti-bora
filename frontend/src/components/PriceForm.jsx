@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { savePrice } from "../services/priceStore";
+import { request } from "../services/api";
 
-const emptyForm = { item: "", price: "", store: "", town: "" };
+const emptyForm = { item: "", price: "", store: "", town: "", category: "Food" };
 
 function PriceForm({ onSaved }) {
   const [form, setForm] = useState(emptyForm);
@@ -15,14 +15,31 @@ function PriceForm({ onSaved }) {
     setSuccess("");
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
+    setError("");
+    setSuccess("");
 
     try {
-      const saved = savePrice(form);
+      const payload = {
+        name: form.item,
+        price: parseFloat(form.price),
+        store: form.store,
+        town: form.town,
+        category: form.category,
+      };
+
+      const data = await request("/products", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+
       setForm(emptyForm);
-      setSuccess(`Saved: ${saved.item} at ${saved.store}, ${saved.town}.`);
-      if (onSaved) onSaved(saved);
+      setSuccess(`Saved: ${data.data.name} at ${data.data.store}, ${data.data.town}.`);
+      
+      if (onSaved) {
+        onSaved(data.data);
+      }
     } catch (err) {
       setError(err.message);
     }
@@ -41,9 +58,7 @@ function PriceForm({ onSaved }) {
       <h2 className="text-lg font-semibold text-gray-900">Submit a price</h2>
 
       <div>
-        <label htmlFor="item" className={labelClass}>
-          Item
-        </label>
+        <label htmlFor="item" className={labelClass}>Item Name</label>
         <input
           id="item"
           name="item"
@@ -57,9 +72,21 @@ function PriceForm({ onSaved }) {
       </div>
 
       <div>
-        <label htmlFor="price" className={labelClass}>
-          Price (KSh)
-        </label>
+        <label htmlFor="category" className={labelClass}>Category</label>
+        <input
+          id="category"
+          name="category"
+          type="text"
+          value={form.category}
+          onChange={handleChange}
+          placeholder="e.g. Food"
+          className={inputClass}
+          required
+        />
+      </div>
+
+      <div>
+        <label htmlFor="price" className={labelClass}>Price (KSh)</label>
         <input
           id="price"
           name="price"
@@ -75,9 +102,7 @@ function PriceForm({ onSaved }) {
       </div>
 
       <div>
-        <label htmlFor="store" className={labelClass}>
-          Store
-        </label>
+        <label htmlFor="store" className={labelClass}>Store</label>
         <input
           id="store"
           name="store"
@@ -91,9 +116,7 @@ function PriceForm({ onSaved }) {
       </div>
 
       <div>
-        <label htmlFor="town" className={labelClass}>
-          Town
-        </label>
+        <label htmlFor="town" className={labelClass}>Town</label>
         <input
           id="town"
           name="town"
@@ -106,16 +129,8 @@ function PriceForm({ onSaved }) {
         />
       </div>
 
-      {error && (
-        <p role="alert" className="text-sm text-red-600">
-          {error}
-        </p>
-      )}
-      {success && (
-        <p role="status" className="text-sm text-green-700">
-          {success}
-        </p>
-      )}
+      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+      {success && <p role="status" className="text-sm text-green-700">{success}</p>}
 
       <button
         type="submit"

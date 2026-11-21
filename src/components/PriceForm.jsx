@@ -1,7 +1,6 @@
 import { useState } from "react";
-import { savePrice } from "../services/priceStore";
 
-const emptyForm = { item: "", price: "", store: "", town: "" };
+const emptyForm = { item: "", price: "", store: "", town: "", category: "Food" };
 
 function PriceForm({ onSaved }) {
   const [form, setForm] = useState(emptyForm);
@@ -15,14 +14,47 @@ function PriceForm({ onSaved }) {
     setSuccess("");
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
+    setError("");
+    setSuccess("");
 
     try {
-      const saved = savePrice(form);
+      // Retrieve the JWT token from local storage
+      const token = localStorage.getItem("token") || localStorage.getItem("access_token");
+
+      // Map form fields to match the backend Product model
+      const payload = {
+        name: form.item,
+        price: parseFloat(form.price),
+        store: form.store,
+        town: form.town,
+        category: form.category,
+      };
+
+      const response = await fetch("http://localhost:5000/api/products", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`,
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await response.json();
+
+      // Check if the backend responded with 201 Created
+      if (!response.ok) {
+        throw new Error(data.error || data.message || "Failed to save product");
+      }
+
       setForm(emptyForm);
-      setSuccess(`Saved: ${saved.item} at ${saved.store}, ${saved.town}.`);
-      if (onSaved) onSaved(saved);
+      setSuccess(`Saved: ${data.name} at ${data.store}, ${data.town}.`);
+      
+      // Update the Dashboard list instantly
+      if (onSaved) {
+        onSaved(data);
+      }
     } catch (err) {
       setError(err.message);
     }
@@ -42,7 +74,7 @@ function PriceForm({ onSaved }) {
 
       <div>
         <label htmlFor="item" className={labelClass}>
-          Item
+          Item Name
         </label>
         <input
           id="item"
@@ -51,6 +83,22 @@ function PriceForm({ onSaved }) {
           value={form.item}
           onChange={handleChange}
           placeholder="e.g. Rice 2kg"
+          className={inputClass}
+          required
+        />
+      </div>
+
+      <div>
+        <label htmlFor="category" className={labelClass}>
+          Category
+        </label>
+        <input
+          id="category"
+          name="category"
+          type="text"
+          value={form.category}
+          onChange={handleChange}
+          placeholder="e.g. Food"
           className={inputClass}
           required
         />

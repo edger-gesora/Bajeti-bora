@@ -54,6 +54,15 @@ def create_app(config_class=DevConfig, test_config=None):
     app.register_blueprint(auth_bp, url_prefix="/api")
     app.register_blueprint(dashboard_bp, url_prefix="/api")
 
+    from flask_swagger_ui import get_swaggerui_blueprint
+
+    swagger_bp = get_swaggerui_blueprint(
+        "/docs",
+        "/static/openapi.json",
+        config={"app_name": "Bajeti Bora API"},
+    )
+    app.register_blueprint(swagger_bp, url_prefix="/docs")
+
     @app.route("/")
     def index():
         return {"message": "Bajeti Bora API is running"}

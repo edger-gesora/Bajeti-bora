@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { request } from "../services/api";
 
 const emptyForm = { item: "", price: "", store: "", town: "", category: "Food" };
 
@@ -20,10 +21,6 @@ function PriceForm({ onSaved }) {
     setSuccess("");
 
     try {
-      // Retrieve the JWT token from local storage
-      const token = localStorage.getItem("token") || localStorage.getItem("access_token");
-
-      // Map form fields to match the backend Product model
       const payload = {
         name: form.item,
         price: parseFloat(form.price),
@@ -32,28 +29,16 @@ function PriceForm({ onSaved }) {
         category: form.category,
       };
 
-      const response = await fetch("http://localhost:5000/api/products", {
+      const data = await request("/products", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${token}`,
-        },
         body: JSON.stringify(payload),
       });
 
-      const data = await response.json();
-
-      // Check if the backend responded with 201 Created
-      if (!response.ok) {
-        throw new Error(data.error || data.message || "Failed to save product");
-      }
-
       setForm(emptyForm);
-      setSuccess(`Saved: ${data.name} at ${data.store}, ${data.town}.`);
+      setSuccess(`Saved: ${data.data.name} at ${data.data.store}, ${data.data.town}.`);
       
-      // Update the Dashboard list instantly
       if (onSaved) {
-        onSaved(data);
+        onSaved(data.data);
       }
     } catch (err) {
       setError(err.message);
@@ -73,9 +58,7 @@ function PriceForm({ onSaved }) {
       <h2 className="text-lg font-semibold text-gray-900">Submit a price</h2>
 
       <div>
-        <label htmlFor="item" className={labelClass}>
-          Item Name
-        </label>
+        <label htmlFor="item" className={labelClass}>Item Name</label>
         <input
           id="item"
           name="item"
@@ -89,9 +72,7 @@ function PriceForm({ onSaved }) {
       </div>
 
       <div>
-        <label htmlFor="category" className={labelClass}>
-          Category
-        </label>
+        <label htmlFor="category" className={labelClass}>Category</label>
         <input
           id="category"
           name="category"
@@ -105,9 +86,7 @@ function PriceForm({ onSaved }) {
       </div>
 
       <div>
-        <label htmlFor="price" className={labelClass}>
-          Price (KSh)
-        </label>
+        <label htmlFor="price" className={labelClass}>Price (KSh)</label>
         <input
           id="price"
           name="price"
@@ -123,9 +102,7 @@ function PriceForm({ onSaved }) {
       </div>
 
       <div>
-        <label htmlFor="store" className={labelClass}>
-          Store
-        </label>
+        <label htmlFor="store" className={labelClass}>Store</label>
         <input
           id="store"
           name="store"
@@ -139,9 +116,7 @@ function PriceForm({ onSaved }) {
       </div>
 
       <div>
-        <label htmlFor="town" className={labelClass}>
-          Town
-        </label>
+        <label htmlFor="town" className={labelClass}>Town</label>
         <input
           id="town"
           name="town"
@@ -154,16 +129,8 @@ function PriceForm({ onSaved }) {
         />
       </div>
 
-      {error && (
-        <p role="alert" className="text-sm text-red-600">
-          {error}
-        </p>
-      )}
-      {success && (
-        <p role="status" className="text-sm text-green-700">
-          {success}
-        </p>
-      )}
+      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+      {success && <p role="status" className="text-sm text-green-700">{success}</p>}
 
       <button
         type="submit"

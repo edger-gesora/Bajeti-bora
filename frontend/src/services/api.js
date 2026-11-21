@@ -150,3 +150,8 @@ export function updateMe(payload) {
 export function getDashboard(signal) {
   return request("/dashboard", { signal });
 }
+
+/* ---------- Generic GET for any backend path (used by useFetch('/products')) ---------- */
+export function apiGet(path, signal) {
+  return request(path, { signal });
+}

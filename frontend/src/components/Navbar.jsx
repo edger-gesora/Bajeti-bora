@@ -1,8 +1,10 @@
 import { Link, useLocation } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
 export default function Navbar() {
   const location = useLocation();
   const currentPath = location.pathname;
+  const { isLoggedIn, user } = useAuth();
 
   const links = [
     { name: "Home", path: "/" },
@@ -10,7 +12,10 @@ export default function Navbar() {
     { name: "History", path: "/history" },
     { name: "Calculator", path: "/calculator" },
     { name: "Trends", path: "/trends" },
+    ...(isLoggedIn ? [{ name: "My Budget", path: "/my-dashboard" }] : []),
   ];
+
+  const initial = user?.name?.trim()?.[0]?.toUpperCase() || "U";
 
   return (
     <header className="sticky top-0 z-40 border-b border-gray-200 bg-white">
@@ -40,15 +45,37 @@ export default function Navbar() {
             </Link>
           ))}
         </nav>
-        
+
         <div className="flex items-center gap-3">
           <div className="hidden items-center gap-2 rounded-full bg-gray-100 px-3 py-2 text-sm font-medium text-gray-600 sm:flex">
             <span>📍</span>
             <span>Nairobi</span>
           </div>
-          <button className="flex h-10 w-10 items-center justify-center rounded-full bg-green-100 font-bold text-green-800">
-            U
-          </button>
+
+          {isLoggedIn ? (
+            <Link
+              to="/my-dashboard"
+              aria-label="My budget"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-green-100 font-bold text-green-800"
+            >
+              {initial}
+            </Link>
+          ) : (
+            <>
+              <Link
+                to="/login"
+                className="text-sm font-semibold text-gray-600 transition hover:text-green-700"
+              >
+                Log in
+              </Link>
+              <Link
+                to="/signup"
+                className="rounded-full bg-green-700 px-4 py-2 text-sm font-bold text-white transition hover:bg-green-900"
+              >
+                Sign up
+              </Link>
+            </>
+          )}
         </div>
       </div>
 
@@ -59,14 +86,17 @@ export default function Navbar() {
             key={link.name}
             to={link.path}
             className={`text-sm font-semibold whitespace-nowrap transition ${
-              currentPath === link.path
-                ? "text-green-700"
-                : "text-gray-500"
+              currentPath === link.path ? "text-green-700" : "text-gray-500"
             }`}
           >
             {link.name}
           </Link>
         ))}
+        {!isLoggedIn && (
+          <Link to="/login" className="text-sm font-semibold whitespace-nowrap text-green-700">
+            Log in
+          </Link>
+        )}
       </div>
     </header>
   );

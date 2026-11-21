@@ -7,7 +7,7 @@ export default function Navbar() {
   const { isLoggedIn, user } = useAuth();
 
   const links = [
-    { name: "Home", path: "/" },
+    { name: "Home", path: "/home" },
     { name: "Compare", path: "/compare" },
     { name: "History", path: "/history" },
     { name: "Calculator", path: "/calculator" },
@@ -20,7 +20,7 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-gray-200 bg-white">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 py-4 lg:px-8">
-        <Link to="/" className="flex items-center gap-2">
+        <Link to="/home" className="flex items-center gap-2">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-green-700 text-xl text-white">
             B
           </div>

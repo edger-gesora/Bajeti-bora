@@ -9,11 +9,11 @@ class BaseConfig:
     JWT_SECRET_KEY = os.environ.get("JWT_SECRET_KEY", "dev-jwr-secret")
     JWT_ACCESS_TOKEN_EXPIRES = timedelta(hours=1)
     SQLALCHEMY_TRACK_MODIFICATIONS = False
-    CORS_ORIGINS = os.environ.get("CORS_ORIGINS", "http://localhost:5173").split(",")
+    CORS_ORIGINS = os.environ.get("CORS_ORIGINS", "https://magical-brigadeiros-61557a.netlify.app,http://localhost:5173").split(",")
 
 
 class DevConfig(BaseConfig):
-    DEBUG = True
+    DEBUG = os.environ.get("FLASK_DEBUG", "0") == "1"
     SQLALCHEMY_DATABASE_URI = os.environ["DATABASE_URL"]
 
 

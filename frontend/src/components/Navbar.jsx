@@ -12,7 +12,12 @@ export default function Navbar() {
     { name: "History", path: "/history" },
     { name: "Calculator", path: "/calculator" },
     { name: "Trends", path: "/trends" },
-    ...(isLoggedIn ? [{ name: "My Budget", path: "/my-dashboard" }] : []),
+    ...(isLoggedIn
+      ? [
+          { name: "My Budget", path: "/my-dashboard" },
+          { name: "Debts", path: "/debts" },
+        ]
+      : []),
   ];
 
   const initial = user?.name?.trim()?.[0]?.toUpperCase() || "U";
@@ -79,21 +84,26 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* MOBILE NAVIGATION (SCROLLABLE) */}
+      {/* MOBILE NAVIGATION */}
       <div className="flex overflow-x-auto border-t border-gray-100 px-5 py-3 gap-6 md:hidden">
         {links.map((link) => (
           <Link
             key={link.name}
             to={link.path}
             className={`text-sm font-semibold whitespace-nowrap transition ${
-              currentPath === link.path ? "text-green-700" : "text-gray-500"
+              currentPath === link.path
+                ? "text-green-700"
+                : "text-gray-500"
             }`}
           >
             {link.name}
           </Link>
         ))}
         {!isLoggedIn && (
-          <Link to="/login" className="text-sm font-semibold whitespace-nowrap text-green-700">
+          <Link
+            to="/login"
+            className="text-sm font-semibold whitespace-nowrap text-green-700"
+          >
             Log in
           </Link>
         )}

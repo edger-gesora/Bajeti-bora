@@ -10,6 +10,7 @@ import Dashboard from "./pages/Dashboard";
 import InflationCalculator from "./pages/InflationCalculator";
 import Trends from "./pages/Trends";
 import MyDashboard from "./pages/MyDashboard";
+import Debts from "./pages/Debts";
 
 function NotFound() {
   return <p className="p-6 text-center text-gray-600">Page not found.</p>;
@@ -40,21 +41,24 @@ function AuthLayout() {
 export default function App() {
   return (
     <Routes>
-      {/* Public pages bring their own header, so no app Navbar */}
+      {/* Public pages */}
       <Route path="/" element={<Landing />} />
       <Route path="/about" element={<About />} />
 
+      {/* Authentication pages */}
       <Route element={<AuthLayout />}>
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
       </Route>
 
+      {/* Main application pages */}
       <Route element={<AppLayout />}>
         <Route path="/home" element={<Dashboard />} />
         <Route path="/compare" element={<Dashboard />} />
         <Route path="/history" element={<Dashboard />} />
         <Route path="/calculator" element={<InflationCalculator />} />
         <Route path="/trends" element={<Trends />} />
+
         <Route
           path="/my-dashboard"
           element={
@@ -63,6 +67,16 @@ export default function App() {
             </ProtectedRoute>
           }
         />
+
+        <Route
+          path="/debts"
+          element={
+            <ProtectedRoute>
+              <Debts />
+            </ProtectedRoute>
+          }
+        />
+
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

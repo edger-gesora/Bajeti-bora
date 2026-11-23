@@ -9,7 +9,7 @@ import Signup from "./pages/Signup";
 import Dashboard from "./pages/Dashboard";
 import InflationCalculator from "./pages/InflationCalculator";
 import Trends from "./pages/Trends";
-import MyDashboard from "./pages/MyDashboard";
+import Debts from "./pages/Debts";
 
 function NotFound() {
   return <p className="p-6 text-center text-gray-600">Page not found.</p>;
@@ -21,50 +21,16 @@ function AppLayout() {
     <div className="min-h-screen bg-gray-50">
       <Navbar />
       <main>
-        <Outlet />
+        <Routes>
+          <Route path="/" element={<Dashboard />} />
+          <Route path="/compare" element={<Dashboard />} />
+          <Route path="/history" element={<Dashboard />} />
+          <Route path="/calculator" element={<InflationCalculator />} />
+          <Route path="/trends" element={<Trends />} />
+          <Route path="/debts" element={<Debts />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
       </main>
     </div>
-  );
-}
-
-/* Login and Signup: logo bar only, no app Navbar */
-function AuthLayout() {
-  return (
-    <div className="min-h-screen bg-gray-50">
-      <BrandBar />
-      <Outlet />
-    </div>
-  );
-}
-
-export default function App() {
-  return (
-    <Routes>
-      {/* Public pages bring their own header, so no app Navbar */}
-      <Route path="/" element={<Landing />} />
-      <Route path="/about" element={<About />} />
-
-      <Route element={<AuthLayout />}>
-        <Route path="/login" element={<Login />} />
-        <Route path="/signup" element={<Signup />} />
-      </Route>
-
-      <Route element={<AppLayout />}>
-        <Route path="/home" element={<Dashboard />} />
-        <Route path="/compare" element={<Dashboard />} />
-        <Route path="/history" element={<Dashboard />} />
-        <Route path="/calculator" element={<InflationCalculator />} />
-        <Route path="/trends" element={<Trends />} />
-        <Route
-          path="/my-dashboard"
-          element={
-            <ProtectedRoute>
-              <MyDashboard />
-            </ProtectedRoute>
-          }
-        />
-        <Route path="*" element={<NotFound />} />
-      </Route>
-    </Routes>
   );
 }

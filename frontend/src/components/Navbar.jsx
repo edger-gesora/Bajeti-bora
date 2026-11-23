@@ -12,7 +12,7 @@ export default function Navbar() {
     { name: "History", path: "/history" },
     { name: "Calculator", path: "/calculator" },
     { name: "Trends", path: "/trends" },
-    ...(isLoggedIn ? [{ name: "My Budget", path: "/my-dashboard" }] : []),
+    { name: "Debts", path: "/debts" },
   ];
 
   const initial = user?.name?.trim()?.[0]?.toUpperCase() || "U";
@@ -52,41 +52,22 @@ export default function Navbar() {
             <span>Nairobi</span>
           </div>
 
-          {isLoggedIn ? (
-            <Link
-              to="/my-dashboard"
-              aria-label="My budget"
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-green-100 font-bold text-green-800"
-            >
-              {initial}
-            </Link>
-          ) : (
-            <>
-              <Link
-                to="/login"
-                className="text-sm font-semibold text-gray-600 transition hover:text-green-700"
-              >
-                Log in
-              </Link>
-              <Link
-                to="/signup"
-                className="rounded-full bg-green-700 px-4 py-2 text-sm font-bold text-white transition hover:bg-green-900"
-              >
-                Sign up
-              </Link>
-            </>
-          )}
+          <button className="flex h-10 w-10 items-center justify-center rounded-full bg-green-100 font-bold text-green-800">
+            U
+          </button>
         </div>
       </div>
 
       {/* MOBILE NAVIGATION (SCROLLABLE) */}
-      <div className="flex overflow-x-auto border-t border-gray-100 px-5 py-3 gap-6 md:hidden">
+      <div className="flex gap-6 overflow-x-auto border-t border-gray-100 px-5 py-3 md:hidden">
         {links.map((link) => (
           <Link
             key={link.name}
             to={link.path}
-            className={`text-sm font-semibold whitespace-nowrap transition ${
-              currentPath === link.path ? "text-green-700" : "text-gray-500"
+            className={`whitespace-nowrap text-sm font-semibold transition ${
+              currentPath === link.path
+                ? "text-green-700"
+                : "text-gray-500 hover:text-green-700"
             }`}
           >
             {link.name}

@@ -2,23 +2,29 @@ import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 export default function Navbar() {
-  const location = useLocation();
-  const currentPath = location.pathname;
+  const { pathname } = useLocation();
   const { isLoggedIn, user } = useAuth();
 
   const links = [
     { name: "Home", path: "/home" },
     { name: "Compare", path: "/compare" },
     { name: "History", path: "/history" },
-    { name: "Calculator", path: "/calculator" },
-    { name: "Trends", path: "/trends" },
+    {
+      name: "Inflation & Trends",
+      path: "/calculator",
+      matchPaths: ["/calculator", "/trends"],
+    },
     ...(isLoggedIn
       ? [
-          { name: "My Budget", path: "/my-dashboard" },
+          { name: "My Dashboard", path: "/my-dashboard" },
           { name: "Debts", path: "/debts" },
+          { name: "Savings", path: "/savings" },
         ]
       : []),
   ];
+
+  const isLinkActive = (link) =>
+    link.matchPaths ? link.matchPaths.includes(pathname) : pathname === link.path;
 
   const initial = user?.name?.trim()?.[0]?.toUpperCase() || "U";
 
@@ -34,14 +40,13 @@ export default function Navbar() {
           </span>
         </Link>
 
-        {/* DESKTOP NAVIGATION */}
         <nav className="hidden items-center gap-6 md:flex">
           {links.map((link) => (
             <Link
               key={link.name}
               to={link.path}
               className={`text-sm font-semibold transition ${
-                currentPath === link.path
+                isLinkActive(link)
                   ? "text-green-700"
                   : "text-gray-500 hover:text-green-700"
               }`}
@@ -84,16 +89,13 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* MOBILE NAVIGATION */}
-      <div className="flex overflow-x-auto border-t border-gray-100 px-5 py-3 gap-6 md:hidden">
+      <div className="flex gap-6 overflow-x-auto border-t border-gray-100 px-5 py-3 md:hidden">
         {links.map((link) => (
           <Link
             key={link.name}
             to={link.path}
-            className={`text-sm font-semibold whitespace-nowrap transition ${
-              currentPath === link.path
-                ? "text-green-700"
-                : "text-gray-500"
+            className={`whitespace-nowrap text-sm font-semibold transition ${
+              isLinkActive(link) ? "text-green-700" : "text-gray-500"
             }`}
           >
             {link.name}
@@ -102,7 +104,7 @@ export default function Navbar() {
         {!isLoggedIn && (
           <Link
             to="/login"
-            className="text-sm font-semibold whitespace-nowrap text-green-700"
+            className="whitespace-nowrap text-sm font-semibold text-green-700"
           >
             Log in
           </Link>

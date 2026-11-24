@@ -45,6 +45,7 @@ def create_app(config_class=DevConfig, test_config=None):
     from app.routes.debts import debts_bp
     from app.routes.auth import auth_bp
     from app.routes.dashboard import dashboard_bp
+    from app.routes.budgets import budget_bp
 
     app.register_blueprint(health_bp, url_prefix="/api")
     app.register_blueprint(transactions_bp, url_prefix="/api")
@@ -53,6 +54,7 @@ def create_app(config_class=DevConfig, test_config=None):
     app.register_blueprint(debts_bp, url_prefix="/api")
     app.register_blueprint(auth_bp, url_prefix="/api")
     app.register_blueprint(dashboard_bp, url_prefix="/api")
+    app.register_blueprint(budget_bp, url_prefix="/api")
 
     from flask_swagger_ui import get_swaggerui_blueprint
 

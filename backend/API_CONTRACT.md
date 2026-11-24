@@ -1,53 +1,17 @@
-# Savings goals (emergency fund)
 
-All endpoints need the header `Authorization: Bearer <token>`. Each user only sees and changes their own goals. A goal that belongs to someone else returns 404, the same as one that does not exist. Amounts are whole shillings (KSh), never decimals.
-
-### Goal object
-
-  {
-      "id": 1,
-      "name": "Emergency fund",
-      "target_amount": 5000,
-      "current_amount": 150,
-      "daily_amount": 50,
-      "progress_percent": 3,
-      "is_complete": false,
-      "created_at": "2026-11-18T10:00:00",
-      "updated_at": "2026-11-18T10:00:00"
-    }
-
-`progress_percent` goes from 0 to 100 and stops at 100. `is_complete` is true once `current_amount` reaches `target_amount`. `daily_amount` can be null.
-
-### Endpoints
-
-- POST /api/savings-goals : create a goal. Body: `name` (text, 1 to 100 characters, required), `target_amount` (whole number above 0, required), `daily_amount` (whole number above 0, optional). Returns 201 with the goal. `current_amount` is not accepted here.
-- GET /api/savings-goals : list your goals, newest first. Query: `page` (default 1), `per_page` (default 20, max 100). Returns `{"items": [...], "page": 1, "per_page": 20, "total": 1}`.
-- GET /api/savings-goals/<id> : one goal. Returns 200, or 404.
-- PUT /api/savings-goals/<id> : update `name`, `target_amount` and/or `daily_amount`. Any field can be left out. Returns 200 with the goal, 400 or 404. `current_amount` is not accepted here.
-- DELETE /api/savings-goals/<id> : delete a goal. Returns 204 with no body, or 404.
-- PATCH /api/savings-goals/<id>/contribute : add money. Body: `{"amount": 50}` (whole number above 0). The amount is added to `current_amount`. Saving more than the target is allowed. Returns 200 with the goal, 400 or 404.
-
-### Errors
-
-- 400 `{"error": "Validation failed.", "details": {"target_amount": ["Must be greater than 0."]}}`
-- 400 `{"error": "No input data provided"}`
-- 404 `{"error": "Savings goal not found"}`
-- 401 when the token is missing or invalid
-
-  
 
 # Bajeti Bora API Contract
 
 This file is the agreement between the frontend and the APIs it talks to. It says what each endpoint accepts and returns.
 
-Last updated: 2026-11-17
+**Last updated:** 2026-11-24
 
 > **Contract-First Rule:** If any field, status code, or URL needs to change, it must be submitted as a Pull Request to `API_CONTRACT.md` first, reviewed, and merged before any backend or frontend code changes follow.
 
 ## APIs used by the project
 
 | # | API | Owner | Used for | Base URL |
-| --- | --- | --- | --- | --- |
+|---|---|---|---|---|
 | 1 | **Bajeti Bora backend** (Flask) | Our team | Auth, crowd-sourced Products, Suggested & Saved Shopping Lists, Smart Budgets, Burn Insights & Community Price Suggestions, Debts & Creditor Strategies, Emergency Savings Goals, Dashboard, and Transactions | `http://localhost:5000/api` (local) |
 | 2 | **World Bank Indicators API** | The World Bank (external) | Kenya inflation data shown by the frontend | `https://api.worldbank.org/v2` |
 
@@ -56,7 +20,7 @@ Last updated: 2026-11-17
 The frontend's `VITE_API_BASE_URL` holds the World Bank address. The backend needs its **own** variable so the two never get mixed up:
 
 | Variable | Points to | Example |
-| --- | --- | --- |
+|---|---|---|
 | `VITE_API_BASE_URL` | World Bank API (existing) | `https://api.worldbank.org/v2` |
 | `VITE_BACKEND_URL` | Bajeti Bora backend (new) | `http://localhost:5000/api` |
 
@@ -67,7 +31,7 @@ The frontend's `VITE_API_BASE_URL` holds the World Bank address. The backend nee
 ## General & Shared Rules
 
 | Rule | Value |
-| --- | --- |
+|---|---|
 | Base URL (local) | `http://localhost:5000/api` |
 | Format | JSON in and out. Send `Content-Type: application/json` |
 | Login | Send the JWT access token in a header: `Authorization: Bearer <token>` |
@@ -76,6 +40,7 @@ The frontend's `VITE_API_BASE_URL` holds the World Bank address. The backend nee
 | Trailing slashes | Call all endpoints **without** a trailing slash: `/api/products`, not `/api/products/` |
 
 ### Ownership & Access Control Rules
+
 1. **Every record is owned by one user.**
 2. **Owner comes from the JWT token:** The server sets the record owner (`user_id`) exclusively from the authenticated JWT token—never from the request body. Any `user_id` sent in a request payload is rejected with `400`.
 3. **404 over 403:** Attempting to access or modify someone else's private record (or edit/delete another user's product or price suggestion) always returns **`404`**, never `403`, so unauthorized users cannot probe valid IDs.
@@ -83,9 +48,10 @@ The frontend's `VITE_API_BASE_URL` holds the World Bank address. The backend nee
 ### Standard List & Error Formats
 
 **Paginated Lists (`200`):**
+
 ```json
 {
-  "items": [ { "id": 1, "...": "..." } ],
+  "items": [{ "id": 1, "...": "..." }],
   "page": 1,
   "per_page": 20,
   "total": 1
@@ -93,15 +59,22 @@ The frontend's `VITE_API_BASE_URL` holds the World Bank address. The backend nee
 ```
 
 **Errors (`400`, `404`):**
+
 ```json
-{ "error": "Validation failed.", "details": { "price": ["Must be greater than 0."] } }
+{
+  "error": "Validation failed.",
+  "details": {
+    "price": ["Must be greater than 0."]
+  }
+}
 ```
+
 `details` is only present for validation errors (status `400`). Token problems (`401`, `422`) come from Flask-JWT-Extended in its default format (for example `{ "msg": "Missing Authorization Header" }`).
 
 ### Status codes
 
 | Code | Meaning |
-| --- | --- |
+|---|---|
 | 200 | OK |
 | 201 | Created |
 | 204 | Deleted, no body |
@@ -119,13 +92,14 @@ Handles user registration, login, retrieving the current user profile, and savin
 ### Endpoints
 
 | Method | Path | Auth Required | What it does | Success |
-| --- | --- | --- | --- | --- |
+|---|---|---|---|---|
 | POST | `/api/auth/register` | No | Create a new user account | 201 |
 | POST | `/api/auth/login` | No | Authenticate and receive a JWT access token | 200 |
 | GET | `/api/auth/me` | Yes | Get the currently logged-in user's profile | 200 |
 | PUT | `/api/auth/me` | Yes | Update user profile (e.g., occupation, monthly/weekly income) | 200 |
 
 ### User object
+
 ```json
 {
   "id": 1,
@@ -139,18 +113,20 @@ Handles user registration, login, retrieving the current user profile, and savin
 ```
 
 | Field | Type | Required on register | Rules |
-| --- | --- | --- | --- |
+|---|---|---|---|
 | `id` | integer | no | Set by the server. Read only |
 | `name` | text | yes | 1 to 100 characters |
 | `email` | text | yes | Valid unique email |
 | `password` | text | yes | Minimum 6 characters (write only, never returned) |
-| `occupation` | text or null | no | Optional label (e.g. `Mama Mboga`, `Boda Boda Rider`, `Salaried`) |
+| `occupation` | text or null | no | Optional label (e.g., `Mama Mboga`, `Boda Boda Rider`, `Salaried`) |
 | `income_frequency` | text | no | One of: `daily`, `weekly`, `monthly`. Defaults to `monthly` |
 | `income_amount` | number or null | no | Greater than `0` when provided |
 | `created_at` | date and time | no | Set by the server. Read only |
 
 ### POST /api/auth/register
+
 Request:
+
 ```json
 {
   "name": "Jefferson",
@@ -161,7 +137,9 @@ Request:
   "income_amount": 25000
 }
 ```
+
 Response `201`:
+
 ```json
 {
   "access_token": "<jwt_token>",
@@ -178,26 +156,31 @@ Response `201`:
 ```
 
 ### POST /api/auth/login
+
 Request:
+
 ```json
 {
   "email": "jefferson@example.com",
   "password": "strongpassword123"
 }
 ```
+
 Response `200`: Returns `{ "access_token": "<jwt_token>", "user": { ... } }`. Response `401` if credentials are invalid.
 
 ### GET /api/auth/me & PUT /api/auth/me
-* `GET /api/auth/me` returns `200` with the authenticated `user` object.
-* `PUT /api/auth/me` accepts partial updates (`name`, `occupation`, `income_frequency`, `income_amount`) and returns `200` with the updated `user` object.
+
+- `GET /api/auth/me` returns `200` with the authenticated `user` object.
+- `PUT /api/auth/me` accepts partial updates (`name`, `occupation`, `income_frequency`, `income_amount`) and returns `200` with the updated `user` object.
 
 ---
 
 ## 2. Products (Crowd-Sourced Price Board)
 
 The price board is **crowd-sourced**:
-* **Read access:** Any logged-in user can read **all** submitted prices across the platform (`GET /api/products` and `GET /api/products/<id>`).
-* **Write/Delete access:** Every price entry belongs to the reporter who submitted it. **Only the original reporter can edit (`PUT`) or delete (`DELETE`) their own product entry.** Attempting to edit or delete another user's product returns `404`.
+
+- **Read access:** Any logged-in user can read **all** submitted prices across the platform (`GET /api/products` and `GET /api/products/<id>`).
+- **Write/Delete access:** Every price entry belongs to the reporter who submitted it. **Only the original reporter can edit (`PUT`) or delete (`DELETE`) their own product entry.** Attempting to edit or delete another user's product returns `404`.
 
 ### Product object
 
@@ -218,7 +201,7 @@ The price board is **crowd-sourced**:
 ```
 
 | Field | Type | Required on create | Rules |
-| --- | --- | --- | --- |
+|---|---|---|---|
 | `id` | integer | no | Set by the server. Read only |
 | `name` | text | yes | 1 to 120 characters |
 | `category` | text | yes | One of: `Food`, `Drinks`, `Household`, `Personal Care`, `Energy & Utilities` |
@@ -234,7 +217,7 @@ The price board is **crowd-sourced**:
 ### Endpoints
 
 | Method | Path | What it does | Success |
-| --- | --- | --- | --- |
+|---|---|---|---|
 | GET | `/api/products` | List all crowd-sourced products | 200 |
 | POST | `/api/products` | Submit a new product price | 201 |
 | GET | `/api/products/<id>` | Get one product (any logged-in user) | 200 |
@@ -246,7 +229,7 @@ The price board is **crowd-sourced**:
 Query parameters (all optional):
 
 | Parameter | Example | Meaning |
-| --- | --- | --- |
+|---|---|---|
 | `category` | `Food` | Only products in this category |
 | `town` | `nairobi` | Only products in this town (not case sensitive) |
 | `q` | `maize` | Name contains this text (not case sensitive) |
@@ -257,13 +240,30 @@ Query parameters (all optional):
 Newest products come first. Returns standard paginated list `{ items, page, per_page, total }`.
 
 ### POST /api/products
-Request: `{ "name": "Rice", "unit": "2kg", "category": "Food", "price": 210, "previous_price": 225, "store": "Naivas", "town": "Nairobi", "is_essential": true }`.
+
+Request:
+
+```json
+{
+  "name": "Rice",
+  "unit": "2kg",
+  "category": "Food",
+  "price": 210,
+  "previous_price": 225,
+  "store": "Naivas",
+  "town": "Nairobi",
+  "is_essential": true
+}
+```
+
 Response `201`: The created product object.
 
 ### PUT /api/products/<id>
+
 Send only the fields to change (`{ "price": 199.5 }`). Response `200`: Updated product object. Response `404` if not found or not reported by the current user.
 
 ### DELETE /api/products/<id>
+
 Response `204` with no body. Response `404` if not found or not reported by the current user.
 
 ---
@@ -275,7 +275,7 @@ Saves the user the effort of picking items from scratch on every login. When a u
 ### Endpoints
 
 | Method | Path | What it does | Success |
-| --- | --- | --- | --- |
+|---|---|---|---|
 | GET | `/api/shopping-list/suggested` | Get default suggested essentials list with cheapest local prices | 200 |
 | GET | `/api/shopping-list` | Get the user's persisted active shopping list | 200 |
 | POST | `/api/shopping-list/items` | Add an item (or reset/load suggested essentials) to the saved list | 201 |
@@ -283,6 +283,7 @@ Saves the user the effort of picking items from scratch on every login. When a u
 | DELETE | `/api/shopping-list/items/<item_id>` | Remove an essential or custom item from the saved list | 204 |
 
 ### Shopping List object (`GET /api/shopping-list`)
+
 If the user has not saved a list yet, the backend automatically initializes one from the suggested essentials template so it is immediately ready to edit.
 
 ```json
@@ -321,9 +322,11 @@ If the user has not saved a list yet, the backend automatically initializes one 
 ```
 
 ### POST /api/shopping-list/items
+
 Supports adding a single item OR bulk-loading the suggested essentials (`"load_suggested": true`).
 
 Request (single item):
+
 ```json
 {
   "product_id": 1,
@@ -335,45 +338,100 @@ Request (single item):
   "store": "Naivas"
 }
 ```
+
 Response `201`: Returns the updated Shopping List object with recalculated `total_estimated_cost`.
 
 ### PUT /api/shopping-list/items/<item_id>
+
 Request:
+
 ```json
 {
   "quantity": 3,
   "checked": true
 }
 ```
+
 Response `200`: Returns the updated Shopping List object. Response `404` if the item does not belong to the user's list.
 
 ---
 
 ## 4. Smart Budgets, Burn Insights & Community Price Suggestions
 
-Generates a realistic, editable budget breakdown based on the user's income (tailored for variable earners like *mama mboga*, *boda boda* riders, or salaried workers), calculates leftover savings surplus, recommends whether surplus should go toward clearing active debts or building emergency savings, flags high-burn expenses with practical money-saving and non-monetary lifestyle tips, **and lets users share real-world price discoveries with full location details (town, estate, street/shop address) and how long they spent searching for that deal**.
+Generates a realistic, editable monthly budget based on the user's income, calculates the remaining surplus, recommends how to divide surplus between active debt repayment and emergency savings, and analyses transaction spending to identify the highest-spend category. It also supports community-discovered price suggestions with location details.
 
 ### Endpoints
 
 | Method | Path | What it does | Success |
-| --- | --- | --- | --- |
-| GET | `/api/budget/suggest` | Generate suggested budget allocations from user's income | 200 |
-| GET | `/api/budget` | Get the user's saved & customized budget + surplus allocation | 200 |
-| PUT | `/api/budget` | Save user-edited budget categories (e.g., changing rent from 10,000 to 6,000) | 200 |
-| GET | `/api/budget/insights` | Analyze expense burn rate & return product/lifestyle saving tips | 200 |
+|---|---|---|---|
+| GET | `/api/budget/suggest` | Generate suggested category allocations from the user's income; does not save a budget | 200 |
+| GET | `/api/budget` | Get the user's saved budget for a calendar month | 200 |
+| PUT | `/api/budget` | Create or update the user's budget for a calendar month | 201 (created), 200 (updated) |
+| GET | `/api/budget/insights` | Analyse monthly expense transactions and return practical saving tips | 200 |
 | GET | `/api/price-suggestions` | List community-discovered price deals across towns, estates & addresses | 200 |
 | POST | `/api/price-suggestions` | Share a good price found locally (location, town, estate, address & search duration) | 201 |
 | GET | `/api/price-suggestions/<id>` | Get one community price suggestion (any logged-in user) | 200 |
 | PUT | `/api/price-suggestions/<id>` | Update your price suggestion (reporter only) | 200 |
 | DELETE | `/api/price-suggestions/<id>` | Delete your price suggestion (reporter only) | 204 |
 
-### GET /api/budget/suggest & PUT /api/budget
+### Monthly budget rules
 
-Query parameter on `/suggest` (optional): `?income=25000` (defaults to the user's saved `income_amount` from `/api/auth/me`).
+Budgets are saved separately for each calendar month using the `month` field in `YYYY-MM` format (for example, `2026-11`). If `month` is omitted, the current calendar month is used.
 
-Response `200` (`GET /api/budget` or `PUT /api/budget`):
+The budget belongs to the authenticated user. The server gets `user_id` from the JWT; clients must not send it.
+
+Income is treated as a monthly amount:
+
+| Profile income frequency | Monthly amount used |
+|---|---|
+| `daily` | Daily income multiplied by 30 |
+| `weekly` | Weekly income multiplied by 4.33 |
+| `monthly` | Monthly income unchanged |
+
+The optional `income` query parameter on `GET /api/budget/suggest` overrides profile income and is treated as a monthly amount. It must be greater than 0.
+
+Suggested allocations are generated using the supported category suggestions. The user can edit each category's `user_amount`. The sum of all category allocations cannot exceed income.
+
+The server calculates:
+
+- `total_allocated`: sum of all category `user_amount` values.
+- `estimated_savings`: monthly income minus `total_allocated`.
+- `surplus_recommendation`: how the remaining surplus is allocated.
+
+Surplus recommendation rules:
+
+- If there is no surplus, the strategy is `no_surplus` and both recommended amounts are zero.
+- If the user has active debts, 70% of the surplus is recommended for debt repayment, capped at the user's remaining active debt. The remainder is recommended for emergency savings. The strategy is `debt_and_emergency_split`.
+- If the user has no active debts, all surplus is recommended for emergency savings. The strategy is `emergency_savings`.
+
+The debt recommendation is based on the total remaining balance of active debts. It does not rank debts by interest rate or priority.
+
+### GET /api/budget/suggest
+
+Optional query parameters:
+
+| Parameter | Example | Meaning |
+|---|---|---|
+| `income` | `25000` | Override profile income. Treated as a monthly amount and must be greater than 0 |
+
+Response `200`: Suggested budget object. Suggestions are not saved by this endpoint.
+
+### GET /api/budget
+
+Optional query parameter:
+
+| Parameter | Example | Meaning |
+|---|---|---|
+| `month` | `2026-11` | Calendar month to retrieve, in `YYYY-MM` format. Defaults to the current month |
+
+Response `200`: The saved budget object for that user and month. Response `404` if no budget has been saved for the requested month. Response `400` if the month is invalid.
+
+### Budget object
+
 ```json
 {
+  "id": 1,
+  "month": "2026-11",
   "income": 25000,
   "categories": [
     { "category": "Rent", "suggested_amount": 10000, "user_amount": 6000 },
@@ -385,19 +443,24 @@ Response `200` (`GET /api/budget` or `PUT /api/budget`):
   "estimated_savings": 6500,
   "surplus_recommendation": {
     "strategy": "debt_and_emergency_split",
-    "recommended_debt_payment": 4000,
-    "recommended_emergency_savings": 2500,
-    "reason": "You have active high-priority debts (KSh 35,000 remaining). Directing KSh 4,000 to debt reduces interest while KSh 2,500 builds your emergency cushion."
-  }
+    "recommended_debt_payment": 4550,
+    "recommended_emergency_savings": 1950,
+    "reason": "You have active debt. We recommend KSh 4,550 toward debt and KSh 1,950 toward emergency savings."
+  },
+  "created_at": "2026-11-17T11:20:00",
+  "updated_at": "2026-11-17T11:20:00"
 }
 ```
 
 ### PUT /api/budget
-Allows the user to edit any suggested category amounts (for example, lowering Rent from `10000` to `6000`). The server recalculates `total_allocated`, `estimated_savings`, and `surplus_recommendation`.
+
+Creates a budget if one does not yet exist for the selected month, or updates the existing budget for that month. If `month` is omitted, the current calendar month is used. The server recalculates `total_allocated`, `estimated_savings`, and `surplus_recommendation`.
 
 Request:
+
 ```json
 {
+  "month": "2026-11",
   "income": 25000,
   "categories": [
     { "category": "Rent", "user_amount": 6000 },
@@ -407,12 +470,25 @@ Request:
   ]
 }
 ```
-Response `200`: The updated Budget object above.
+
+- Response `201`: Budget created for the selected month.
+- Response `200`: Existing budget updated.
+- Response `400`: Invalid month, invalid or missing budget data, or category allocations exceed income.
 
 ### GET /api/budget/insights
-Analyzes the user's spending and budget categories relative to their income to identify what is burning up the most money, offering both **cheaper product alternatives** (searchable on the price board and community price suggestions) and **non-monetary habit suggestions**.
 
-Response `200`:
+Analyses the logged-in user's expense transactions for one calendar month. The highest-spend category is selected by summing expense transactions in each category. `burn_percentage_of_income` is the top category's total divided by the monthly income, multiplied by 100; it is not a percentage of total expenses.
+
+The endpoint uses the saved budget's income for the selected month when a budget exists. Otherwise, it uses the user's profile income converted to a monthly amount using the frequency rules above.
+
+Optional query parameter:
+
+| Parameter | Example | Meaning |
+|---|---|---|
+| `month` | `2026-11` | Calendar month to analyse, in `YYYY-MM` format. Defaults to the current month |
+
+Response `200` when expenses exist:
+
 ```json
 {
   "top_burn_category": "Utilities (Gas & Electricity)",
@@ -423,41 +499,55 @@ Response `200`:
       "category": "Utilities (Gas & Electricity)",
       "type": "cheaper_alternative",
       "severity": "high",
-      "title": "High Cooking Gas Spend",
-      "message": "Your cooking gas expenses are taking up a large share of your income. Switching to an energy-saving burner or refilling at a cheaper local vendor can cut costs.",
-      "search_query": "gas cooker"
+      "title": "Review Cooking Gas Costs",
+      "message": "Compare refill prices from local vendors and check for energy-efficient cooking options.",
+      "search_query": "cooking gas"
     },
     {
       "id": "insight-elec-01",
       "category": "Utilities (Gas & Electricity)",
       "type": "cheaper_alternative",
       "severity": "medium",
-      "title": "High Electricity Usage",
-      "message": "Electricity is taking up a high portion of your budget. Consider switching to affordable solar bulbs for daily lighting.",
-      "search_query": "solar bulb"
+      "title": "Reduce Electricity Costs",
+      "message": "Consider energy-efficient bulbs and switch off appliances when they are not in use.",
+      "search_query": "energy saving bulb"
     },
     {
       "id": "insight-habit-01",
       "category": "Utilities (Gas & Electricity)",
       "type": "habit_tip",
       "severity": "low",
-      "title": "Batch Your Ironing",
-      "message": "Instead of heating your iron multiple times a week, iron all your clothes together in one session to save power.",
+      "title": "Plan Your Electricity Use",
+      "message": "Group activities that use electricity together where practical to avoid unnecessary usage.",
       "search_query": null
     }
   ]
 }
 ```
-*Note:* When `search_query` is present, the frontend can pass it directly to `GET /api/products?q=<search_query>` or `GET /api/price-suggestions?q=<search_query>` so the user can immediately compare cheaper local prices.
+
+If there are no expense transactions for the selected month, response `200`:
+
+```json
+{
+  "top_burn_category": null,
+  "burn_percentage_of_income": 0,
+  "insights": []
+}
+```
+
+Response `400` if monthly income is unavailable or invalid, or if the month parameter is invalid.
+
+When `search_query` is present, the frontend can pass it to `GET /api/products?q=<search_query>` or `GET /api/price-suggestions?q=<search_query>` to look for matching local prices.
 
 ### Community Price Suggestions (`/api/price-suggestions`)
 
 Because the app alone cannot catch every bargain across every neighborhood, users can report specific deals they personally hunted down—including the **exact location (town, estate, and physical address)**, the **price**, and **how long they spent looking for it**—so other community members save time and money.
 
-* **Read access:** Any logged-in user can read **all** community price suggestions (`GET /api/price-suggestions` and `GET /api/price-suggestions/<id>`).
-* **Write/Delete access:** Only the original reporter who posted the suggestion can edit (`PUT`) or delete (`DELETE`) it (`404` otherwise).
+- **Read access:** Any logged-in user can read **all** community price suggestions (`GET /api/price-suggestions` and `GET /api/price-suggestions/<id>`).
+- **Write/Delete access:** Only the original reporter who posted the suggestion can edit (`PUT`) or delete (`DELETE`) it (`404` otherwise).
 
 #### Price Suggestion object
+
 ```json
 {
   "id": 1,
@@ -475,7 +565,7 @@ Because the app alone cannot catch every bargain across every neighborhood, user
 ```
 
 | Field | Type | Required on create | Rules |
-| --- | --- | --- | --- |
+|---|---|---|---|
 | `id` | integer | no | Set by the server. Read only |
 | `item_name` | text | yes | 1 to 120 characters (e.g., `6kg Gas Cylinder Refill`, `Solar Bulb 15W`) |
 | `category` | text | no | One of: `Food`, `Drinks`, `Household`, `Personal Care`, `Energy & Utilities`, `Other`. Defaults to `Other` |
@@ -489,10 +579,11 @@ Because the app alone cannot catch every bargain across every neighborhood, user
 | `created_at` | date and time | no | Set by the server. Read only |
 
 #### GET /api/price-suggestions
+
 Query parameters (all optional):
 
 | Parameter | Example | Meaning |
-| --- | --- | --- |
+|---|---|---|
 | `q` | `solar bulb` | Item name contains this text (not case sensitive) |
 | `town` | `nairobi` | Filter by town (not case sensitive) |
 | `estate` | `kasarani` | Filter by estate/neighborhood (not case sensitive) |
@@ -503,7 +594,9 @@ Query parameters (all optional):
 Newest suggestions come first. Returns standard paginated list `{ items, page, per_page, total }`.
 
 #### POST /api/price-suggestions
+
 Request:
+
 ```json
 {
   "item_name": "6kg Gas Cylinder Refill",
@@ -513,15 +606,18 @@ Request:
   "estate": "Kasarani",
   "address": "Seasons Road, next to Stage 26 Depot",
   "search_duration": "3 days",
-  "notes": "Cheapest refill spot in the area, open until 8pm"
+  "notes": "Cheapest refill spot in the area"
 }
 ```
-Response `201`: The created Price Suggestion object. Response `400` if required fields (`item_name`, `price`, `town`, `estate`, `address`, `search_duration`) are missing or invalid.
+
+Response `201`: The created Price Suggestion object. Response `400` if required fields are missing or invalid.
 
 #### PUT /api/price-suggestions/<id> & DELETE /api/price-suggestions/<id>
-* `PUT /api/price-suggestions/<id>` accepts partial updates (`price`, `address`, `search_duration`, `notes`, etc.) and returns `200` with the updated object.
-* `DELETE /api/price-suggestions/<id>` returns `204` with no body.
-* Both return `404` if not found or not posted by the current user.
+
+- `PUT` accepts partial updates and returns `200` with the updated object.
+- `DELETE` returns `204` with no body.
+- Both return `404` if not found or not owned by the current user.
+
 
 ---
 
@@ -530,6 +626,7 @@ Response `201`: The created Price Suggestion object. Response `400` if required 
 Tracks personal debts, provides a standardized directory of Kenyan creditors (from mobile money loans like M-Pesa/Fuliza/M-Shwari to banks and SACCOs), calculates remaining balances, and recommends repayment strategies when a user owes two or more creditors. **Private to the owner.**
 
 ### Debt object
+
 ```json
 {
   "id": 1,
@@ -546,7 +643,7 @@ Tracks personal debts, provides a standardized directory of Kenyan creditors (fr
 ```
 
 | Field | Type | Required on create | Rules |
-| --- | --- | --- | --- |
+|---|---|---|---|
 | `id` | integer | no | Set by the server. Read only |
 | `title` | text | yes | 1 to 120 characters |
 | `creditor` | text | yes | 1 to 100 characters (selected from `/api/debts/creditors` or custom) |
@@ -561,7 +658,7 @@ Tracks personal debts, provides a standardized directory of Kenyan creditors (fr
 ### Endpoints
 
 | Method | Path | What it does | Success |
-| --- | --- | --- | --- |
+|---|---|---|---|
 | GET | `/api/debts/creditors` | List all supported Kenyan creditors (M-Pesa, Banks, SACCOs, etc.) | 200 |
 | GET | `/api/debts` | List your debts (supports `?page=1&per_page=20&status=active`) | 200 |
 | POST | `/api/debts` | Create a new debt record | 201 |
@@ -571,9 +668,11 @@ Tracks personal debts, provides a standardized directory of Kenyan creditors (fr
 | POST | `/api/debts/strategy` | Calculate remaining debts & recommend who to pay first or split | 200 |
 
 ### GET /api/debts/creditors
+
 Returns the selectable directory of common creditors so users can pick who they owe without typing from scratch.
 
 Response `200`:
+
 ```json
 {
   "creditors": [
@@ -591,16 +690,20 @@ Response `200`:
 ```
 
 ### POST /api/debts/strategy
+
 Given an `available_amount` the user has set aside for debt repayment (and optional `debt_ids` to focus on), calculates total remaining debt and advises whether to clear one urgent/smallest debt first (snowball/urgency) or split the money across two or more creditors.
 
 Request:
+
 ```json
 {
   "available_amount": 4000,
   "debt_ids": [1, 2]
 }
 ```
+
 Response `200`:
+
 ```json
 {
   "total_remaining_debt": 45000,
@@ -633,6 +736,7 @@ Response `200`:
 Tracks personal savings targets and emergency funds. Supports **weekly or monthly** goal frequencies, incremental contributions (`contribute`), and **flexible withdrawals (`withdraw`)** every 3–4 days, weekly, or monthly so users can access their emergency funds whenever an urgent need arises. **Private to the owner.**
 
 ### Savings Goal object
+
 ```json
 {
   "id": 1,
@@ -649,7 +753,7 @@ Tracks personal savings targets and emergency funds. Supports **weekly or monthl
 ```
 
 | Field | Type | Required on create | Rules |
-| --- | --- | --- | --- |
+|---|---|---|---|
 | `id` | integer | no | Set by the server. Read only |
 | `title` | text | yes | 1 to 120 characters |
 | `goal_type` | text | no | One of: `emergency`, `general`. Defaults to `general` |
@@ -664,7 +768,7 @@ Tracks personal savings targets and emergency funds. Supports **weekly or monthl
 ### Endpoints
 
 | Method | Path | What it does | Success |
-| --- | --- | --- | --- |
+|---|---|---|---|
 | GET | `/api/savings-goals` | List your savings goals (`?page=1&per_page=20`) | 200 |
 | POST | `/api/savings-goals` | Create a new savings or emergency goal | 201 |
 | GET | `/api/savings-goals/<id>` | Get one savings goal | 200 |
@@ -674,28 +778,36 @@ Tracks personal savings targets and emergency funds. Supports **weekly or monthl
 | POST | `/api/savings-goals/<id>/withdraw` | Withdraw emergency funds from `saved_amount` | 200 |
 
 ### POST /api/savings-goals/<id>/contribute
+
 Adds the specified `amount` to the goal's existing `saved_amount`. Rejects `0` or negative numbers with `400`.
 
 Request:
+
 ```json
 {
   "amount": 2500
 }
 ```
+
 Response `200`: The updated Savings Goal object with the new `saved_amount`. Response `400` if `amount <= 0` or missing. Response `404` if not found or owned by another user.
 
 ### POST /api/savings-goals/<id>/withdraw
+
 Subtracts the specified `amount` from `saved_amount` so the user can handle real-life emergencies (allowed every 3–4 days, weekly, or monthly per the goal's schedule).
 
 Request:
+
 ```json
 {
   "amount": 1500,
   "reason": "Urgent medical expense"
 }
 ```
+
 Response `200`: The updated Savings Goal object with reduced `saved_amount` and updated `last_withdrawal_at`.
+
 Response `400`: If `amount <= 0`, if `amount > saved_amount` ("Insufficient saved funds"), or if the withdrawal window cooldown has not elapsed yet.
+
 Response `404`: If not found or owned by another user.
 
 ---
@@ -707,12 +819,13 @@ Provides aggregated financial summaries for the currently logged-in user.
 ### Endpoints
 
 | Method | Path | What it does | Success |
-| --- | --- | --- | --- |
+|---|---|---|---|
 | GET | `/api/dashboard` | Get summary totals for the logged-in user | 200 |
 
 ### GET /api/dashboard
 
 Response `200`:
+
 ```json
 {
   "total_income": 85000,
@@ -726,7 +839,8 @@ Response `200`:
   ]
 }
 ```
-*Note:* `total_debt` reflects remaining unpaid debt (`amount - amount_paid`).
+
+**Note:** `total_debt` reflects remaining unpaid debt (`amount - amount_paid`).
 
 ---
 
@@ -735,6 +849,7 @@ Response `200`:
 Tracks personal income and expenses for the logged-in user. **Private to the owner.**
 
 ### Transaction object
+
 ```json
 {
   "id": 1,
@@ -748,7 +863,7 @@ Tracks personal income and expenses for the logged-in user. **Private to the own
 ```
 
 | Field | Type | Required on create | Rules |
-| --- | --- | --- | --- |
+|---|---|---|---|
 | `id` | integer | no | Set by the server. Read only |
 | `type` | text | yes | Must be `income` or `expense` |
 | `amount` | number | yes | Greater than 0 |
@@ -760,7 +875,7 @@ Tracks personal income and expenses for the logged-in user. **Private to the own
 ### Endpoints
 
 | Method | Path | What it does | Success |
-| --- | --- | --- | --- |
+|---|---|---|---|
 | GET | `/api/transactions` | List your transactions | 200 |
 | POST | `/api/transactions` | Record a new transaction | 201 |
 | GET | `/api/transactions/<id>` | Get one transaction | 200 |
@@ -772,7 +887,7 @@ Tracks personal income and expenses for the logged-in user. **Private to the own
 Query parameters (all optional):
 
 | Parameter | Example | Meaning |
-| --- | --- | --- |
+|---|---|---|
 | `type` | `expense` | Filter by `income` or `expense` |
 | `category` | `Food` | Filter by category (not case sensitive) |
 | `from` | `2026-11-01` | Transactions on or after this date (`YYYY-MM-DD`) |
@@ -792,12 +907,12 @@ Documentation: [World Bank API basic call structures](https://datahelpdesk.world
 
 ## Inflation request used by the frontend
 
-```
+```http
 GET https://api.worldbank.org/v2/country/KEN/indicator/FP.CPI.TOTL.ZG?format=json&per_page=60
 ```
 
 | Part | Meaning |
-| --- | --- |
+|---|---|
 | `country/KEN` | Kenya |
 | `indicator/FP.CPI.TOTL.ZG` | Inflation, consumer prices (annual %) |
 | `format=json` | Ask for JSON. The default is XML |
@@ -806,7 +921,7 @@ GET https://api.worldbank.org/v2/country/KEN/indicator/FP.CPI.TOTL.ZG?format=jso
 Other parameters the API supports, if we need them later:
 
 | Parameter | Example | Meaning |
-| --- | --- | --- |
+|---|---|---|
 | `date` | `2015:2024` | One year, or a range of years |
 | `mrv` | `10` | The most recent 10 values |
 | `mrnev` | `10` | The most recent 10 values that are not empty |
@@ -821,7 +936,10 @@ The response is a JSON **list with two items**: information about the result, th
   { "page": 1, "pages": 1, "per_page": 60, "total": 1 },
   [
     {
-      "indicator": { "id": "FP.CPI.TOTL.ZG", "value": "Inflation, consumer prices (annual %)" },
+      "indicator": {
+        "id": "FP.CPI.TOTL.ZG",
+        "value": "Inflation, consumer prices (annual %)"
+      },
       "country": { "id": "KE", "value": "Kenya" },
       "countryiso3code": "KEN",
       "date": "2023",
@@ -835,7 +953,7 @@ The response is a JSON **list with two items**: information about the result, th
 ```
 
 | Field | Type | Meaning |
-| --- | --- | --- |
+|---|---|---|
 | `date` | text | The year, for example `"2023"` (text, not a number) |
 | `value` | number or `null` | Annual inflation in percent. `null` when no figure is published for that year |
 
@@ -845,4 +963,4 @@ The response is a JSON **list with two items**: information about the result, th
 2. **Skip records where `value` is `null`**, so the charts and the calculator never use an empty year.
 3. **Sort by `date` yourself.** The API does not let us choose the order, so never rely on the order it returns.
 4. Convert `date` to a number before doing any maths.
-5. Show the loading indicator while waiting and the error message component if the request fails. This is an outside service that we cannot fix, so it can be slow or unavailable. development
+5. Show the loading indicator while waiting and the error message component if the request fails. This is an outside service that we cannot fix, so it can be slow or unavailable.

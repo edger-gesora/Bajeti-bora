@@ -10,6 +10,8 @@ import Dashboard from "./pages/Dashboard";
 import InflationCalculator from "./pages/InflationCalculator";
 import MyDashboard from "./pages/MyDashboard";
 import Debts from "./pages/Debts";
+import Products from "./pages/Products";
+import ShoppingList from "./pages/ShoppingList";
 import Budget from "./pages/Budget";
 import SavingsGoals from "./pages/SavingsGoals";
 
@@ -55,6 +57,10 @@ export default function App() {
 
         <Route path="/calculator" element={<InflationCalculator />} />
         <Route path="/trends" element={<Navigate to="/calculator" replace />} />
+
+        {/* Smart Shopping & Supermarket Price Comparison Routes */}
+        <Route path="/products" element={<Products />} />
+        <Route path="/shopping-list" element={<ShoppingList />} />
 
         <Route
           path="/my-dashboard"

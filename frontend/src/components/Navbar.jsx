@@ -9,11 +9,10 @@ export default function Navbar() {
     { name: "Home", path: "/home" },
     { name: "Compare", path: "/compare" },
     { name: "History", path: "/history" },
-    {
-      name: "Inflation & Trends",
-      path: "/calculator",
-      matchPaths: ["/calculator", "/trends"],
-    },
+    { name: "Calculator", path: "/calculator" },
+    { name: "Trends", path: "/trends" },
+    { name: "Products", path: "/products" },
+    { name: "Shopping List", path: "/shopping-list" },
     ...(isLoggedIn
       ? [
           { name: "My Dashboard", path: "/my-dashboard" },
@@ -25,7 +24,7 @@ export default function Navbar() {
   ];
 
   const isLinkActive = (link) =>
-    link.matchPaths ? link.matchPaths.includes(pathname) : pathname === link.path;
+    pathname === link.path;
 
   const initial = user?.name?.trim()?.[0]?.toUpperCase() || "U";
 
@@ -97,11 +96,9 @@ export default function Navbar() {
             key={link.name}
             to={link.path}
             className={`whitespace-nowrap text-sm font-semibold transition ${
-              currentPath === link.path
+              isLinkActive(link)
                 ? "text-green-700"
                 : "text-gray-500 hover:text-green-700"
-
-              isLinkActive(link) ? "text-green-700" : "text-gray-500"
             }`}
           >
             {link.name}

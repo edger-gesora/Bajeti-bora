@@ -10,6 +10,7 @@ import Dashboard from "./pages/Dashboard";
 import InflationCalculator from "./pages/InflationCalculator";
 import MyDashboard from "./pages/MyDashboard";
 import Debts from "./pages/Debts";
+import Budget from "./pages/Budget";
 import SavingsGoals from "./pages/SavingsGoals";
 
 function NotFound() {
@@ -63,6 +64,15 @@ export default function App() {
             </ProtectedRoute>
           }
         />
+        <Route
+          path="/budget"
+          element={
+            <ProtectedRoute>
+              <Budget />
+            </ProtectedRoute>
+          }
+        />
+
         <Route
           path="/debts"
           element={

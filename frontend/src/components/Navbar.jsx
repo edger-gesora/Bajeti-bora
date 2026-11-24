@@ -17,6 +17,7 @@ export default function Navbar() {
     ...(isLoggedIn
       ? [
           { name: "My Dashboard", path: "/my-dashboard" },
+          { name: "Monthly Budget", path: "/budget" },
           { name: "Debts", path: "/debts" },
           { name: "Savings", path: "/savings" },
         ]
@@ -65,7 +66,7 @@ export default function Navbar() {
           {isLoggedIn ? (
             <Link
               to="/my-dashboard"
-              aria-label="My budget"
+              aria-label="My dashboard"
               className="flex h-10 w-10 items-center justify-center rounded-full bg-green-100 font-bold text-green-800"
             >
               {initial}
@@ -89,18 +90,24 @@ export default function Navbar() {
         </div>
       </div>
 
+      {/* MOBILE NAVIGATION */}
       <div className="flex gap-6 overflow-x-auto border-t border-gray-100 px-5 py-3 md:hidden">
         {links.map((link) => (
           <Link
             key={link.name}
             to={link.path}
             className={`whitespace-nowrap text-sm font-semibold transition ${
+              currentPath === link.path
+                ? "text-green-700"
+                : "text-gray-500 hover:text-green-700"
+
               isLinkActive(link) ? "text-green-700" : "text-gray-500"
             }`}
           >
             {link.name}
           </Link>
         ))}
+
         {!isLoggedIn && (
           <Link
             to="/login"

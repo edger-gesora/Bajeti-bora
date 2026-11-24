@@ -155,3 +155,46 @@ export function getDashboard(signal) {
 export function apiGet(path, signal) {
   return request(path, { signal });
 }
+export function apiPost(path, payload, signal) {
+  return request(path, {
+    method: "POST",
+    body: payload,
+    signal,
+  });
+}
+
+export function apiPut(path, payload, signal) {
+  return request(path, {
+    method: "PUT",
+    body: payload,
+    signal,
+  });
+}
+
+export function apiDelete(path, signal) {
+  return request(path, {
+    method: "DELETE",
+    signal,
+  });
+}
+
+export function getBudgetSuggestion(signal) {
+  return request("/budget/suggest", { signal });
+}
+
+export function getBudget(month, signal) {
+  const query = month ? `?month=${encodeURIComponent(month)}` : "";
+  return request(`/budget${query}`, { signal });
+}
+
+export function saveBudget(payload) {
+  return request("/budget", {
+    method: "PUT",
+    body: payload,
+  });
+}
+
+export function getBudgetInsights(month, signal) {
+  const query = month ? `?month=${encodeURIComponent(month)}` : "";
+  return request(`/budget/insights${query}`, { signal });
+}

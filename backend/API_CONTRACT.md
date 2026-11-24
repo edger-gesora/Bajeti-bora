@@ -621,115 +621,318 @@ Response `201`: The created Price Suggestion object. Response `400` if required 
 
 ---
 
-## 5. Debts & Repayment Strategies (Owner: Abdi)
+## 5. Debt Management
 
-Tracks personal debts, provides a standardized directory of Kenyan creditors (from mobile money loans like M-Pesa/Fuliza/M-Shwari to banks and SACCOs), calculates remaining balances, and recommends repayment strategies when a user owes two or more creditors. **Private to the owner.**
+Debt Management allows authenticated users to record debts, track manually
+entered interest, record repayments, and generate repayment allocation plans.
 
-### Debt object
+All endpoints require JWT authentication.
 
-```json
+Base path: `/api`
+
+### 5.1 Debt Object
+
+Example:
+
 {
   "id": 1,
+  "user_id": 5,
   "title": "Fuliza / M-Shwari Loan",
-  "creditor": "M-Pesa (Safaricom)",
+  "creditor": "M-Pesa / Fuliza",
   "creditor_type": "mobile_money",
-  "amount": 15000,
-  "amount_paid": 5000,
-  "remaining_amount": 10000,
+  "amount": 15000.00,
+  "interest_rate": 18.00,
+  "interest_period": "monthly",
+  "interest_amount": 2700.00,
+  "total_payable": 17700.00,
+  "amount_paid": 5000.00,
+  "remaining_amount": 12700.00,
   "due_date": "2026-12-31",
   "status": "active",
-  "created_at": "2026-11-17T11:20:00"
+  "created_at": "2026-11-24T11:20:00"
 }
-```
 
-| Field | Type | Required on create | Rules |
+### 5.2 Debt Fields
+
+| Field | Type | Required | Description |
 |---|---|---|---|
-| `id` | integer | no | Set by the server. Read only |
-| `title` | text | yes | 1 to 120 characters |
-| `creditor` | text | yes | 1 to 100 characters (selected from `/api/debts/creditors` or custom) |
-| `creditor_type` | text | no | One of: `mobile_money`, `bank`, `sacco`, `microfinance`, `personal`, `other`. Defaults to `other` |
-| `amount` | number | yes | Greater than 0 |
-| `amount_paid` | number | no | `0` or greater, cannot exceed `amount`. Defaults to `0` |
-| `remaining_amount` | number | no | Calculated by server (`amount - amount_paid`). Read only |
-| `due_date` | date string | no | `YYYY-MM-DD` format, or `null` |
-| `status` | text | no | One of: `active`, `paid`. Defaults to `active` |
-| `created_at` | date and time | no | Set by the server. Read only |
+| id | integer | No | Server-generated debt ID. |
+| user_id | integer | No | Owner of the debt; server-generated. |
+| title | string | Yes | Debt title, 1–120 characters. |
+| creditor | string | Yes | Creditor name, 1–100 characters. |
+| creditor_type | string | No | mobile_money, bank, sacco, microfinance, personal, other. Defaults to other. |
+| amount | number | Yes | Original principal; must be greater than zero. |
+| interest_rate | number or null | No | Lender-provided percentage, such as 18.00. Must be non-negative. |
+| interest_period | string | No | daily, monthly, annually, one_time. Defaults to monthly. |
+| interest_amount | number | No | Actual interest amount manually entered in KSh. Defaults to 0. |
+| total_payable | number | No | Server-calculated amount + interest_amount. |
+| amount_paid | number | No | Total repayments recorded. Defaults to 0 and cannot exceed total_payable. |
+| remaining_amount | number | No | Server-calculated outstanding balance. |
+| due_date | string or null | No | Due date in YYYY-MM-DD format. |
+| status | string | No | Server-calculated active or paid. |
+| created_at | datetime | No | Server-generated creation timestamp. |
 
-### Endpoints
+### 5.3 Interest Calculation Rules
 
-| Method | Path | What it does | Success |
-|---|---|---|---|
-| GET | `/api/debts/creditors` | List all supported Kenyan creditors (M-Pesa, Banks, SACCOs, etc.) | 200 |
-| GET | `/api/debts` | List your debts (supports `?page=1&per_page=20&status=active`) | 200 |
-| POST | `/api/debts` | Create a new debt record | 201 |
-| GET | `/api/debts/<id>` | Get one debt record | 200 |
-| PUT | `/api/debts/<id>` | Update a debt record (e.g. record a payment) | 200 |
-| DELETE | `/api/debts/<id>` | Delete a debt record | 204 |
-| POST | `/api/debts/strategy` | Calculate remaining debts & recommend who to pay first or split | 200 |
+Interest is entered manually.
 
-### GET /api/debts/creditors
+The API does not automatically calculate, accrue, compound, or add interest
+based on interest_rate or interest_period.
 
-Returns the selectable directory of common creditors so users can pick who they owe without typing from scratch.
+The interest rate and period are stored as lender-provided reference
+information. The user enters the actual interest amount charged by the lender.
 
-Response `200`:
+Calculations:
 
-```json
+total_payable = amount + interest_amount
+
+remaining_amount = max(total_payable - amount_paid, 0)
+
+status = "paid" when amount_paid >= total_payable
+
+status = "active" when amount_paid < total_payable
+
+Example:
+
+Principal: KSh 15,000
+Interest rate: 18% monthly
+Manually entered interest: KSh 2,700
+Total payable: KSh 17,700
+Amount paid: KSh 5,000
+Remaining balance: KSh 12,700
+
+The 18% rate is not used to calculate the KSh 2,700 automatically.
+
+Existing debts migrated from the previous system receive:
+- interest_rate: null
+- interest_period: monthly
+- interest_amount: 0
+
+This preserves their existing balances.
+
+### 5.4 Creditor List
+
+GET /api/debts/creditors
+
+Returns the available suggested creditors.
+
+Example response:
+
 {
   "creditors": [
-    { "name": "M-Pesa / Fuliza", "type": "mobile_money" },
-    { "name": "M-Shwari", "type": "mobile_money" },
-    { "name": "KCB M-Pesa", "type": "mobile_money" },
-    { "name": "KCB Bank", "type": "bank" },
-    { "name": "Equity Bank", "type": "bank" },
-    { "name": "Co-operative Bank", "type": "bank" },
-    { "name": "NCBA Bank", "type": "bank" },
-    { "name": "HELB", "type": "other" },
-    { "name": "Local SACCO / Chama", "type": "sacco" }
+    {"name": "M-Pesa / Fuliza", "type": "mobile_money"},
+    {"name": "M-Shwari", "type": "mobile_money"},
+    {"name": "KCB M-Pesa", "type": "mobile_money"},
+    {"name": "KCB Bank", "type": "bank"},
+    {"name": "Equity Bank", "type": "bank"},
+    {"name": "Co-operative Bank", "type": "bank"},
+    {"name": "NCBA Bank", "type": "bank"},
+    {"name": "HELB", "type": "other"},
+    {"name": "Local SACCO / Chama", "type": "sacco"}
   ]
 }
-```
 
-### POST /api/debts/strategy
+Users may also enter a custom creditor.
 
-Given an `available_amount` the user has set aside for debt repayment (and optional `debt_ids` to focus on), calculates total remaining debt and advises whether to clear one urgent/smallest debt first (snowball/urgency) or split the money across two or more creditors.
+### 5.5 List Debts
+
+GET /api/debts
+
+Optional query parameters:
+
+- page: page number; defaults to 1.
+- per_page: records per page; defaults to 20 and is limited to 100.
+- status: active or paid.
+
+Example:
+
+GET /api/debts?page=1&per_page=20&status=active
+
+Example response:
+
+{
+  "items": [
+    {
+      "id": 1,
+      "title": "Fuliza Loan",
+      "creditor": "M-Pesa / Fuliza",
+      "creditor_type": "mobile_money",
+      "amount": 15000.00,
+      "interest_rate": 18.00,
+      "interest_period": "monthly",
+      "interest_amount": 2700.00,
+      "total_payable": 17700.00,
+      "amount_paid": 5000.00,
+      "remaining_amount": 12700.00,
+      "due_date": "2026-12-31",
+      "status": "active",
+      "created_at": "2026-11-24T11:20:00"
+    }
+  ],
+  "page": 1,
+  "per_page": 20,
+  "total": 1
+}
+
+### 5.6 Create Debt
+
+POST /api/debts
+
+Example request:
+
+{
+  "title": "Fuliza Loan",
+  "creditor": "M-Pesa / Fuliza",
+  "creditor_type": "mobile_money",
+  "amount": 15000,
+  "interest_rate": 18,
+  "interest_period": "monthly",
+  "interest_amount": 2700,
+  "amount_paid": 5000,
+  "due_date": "2026-12-31"
+}
+
+Required fields:
+- title
+- creditor
+- amount
+
+Optional fields:
+- creditor_type
+- interest_rate
+- interest_period
+- interest_amount
+- amount_paid
+- due_date
+
+Defaults:
+- creditor_type: other
+- interest_rate: null
+- interest_period: monthly
+- interest_amount: 0
+- amount_paid: 0
+- due_date: null
+
+The API calculates total_payable, remaining_amount, and status.
+
+Success: 201 Created.
+
+### 5.7 Get One Debt
+
+GET /api/debts/{id}
+
+Returns one debt belonging to the authenticated user.
+
+Success: 200 OK.
+
+Not found or not owned by the authenticated user: 404.
+
+### 5.8 Update Debt
+
+PUT /api/debts/{id}
+
+Supports partial updates.
+
+Example request:
+
+{
+  "interest_rate": 20,
+  "interest_period": "monthly",
+  "interest_amount": 3000
+}
+
+Another example, recording a repayment:
+
+{
+  "amount_paid": 8000
+}
+
+The API recalculates total_payable, remaining_amount, and status.
+
+The amount_paid value cannot exceed total_payable.
+
+Success: 200 OK.
+
+### 5.9 Delete Debt
+
+DELETE /api/debts/{id}
+
+Deletes a debt belonging to the authenticated user.
+
+Success: 204 No Content.
+
+### 5.10 Repayment Strategy
+
+POST /api/debts/strategy
 
 Request:
 
-```json
 {
-  "available_amount": 4000,
-  "debt_ids": [1, 2]
+  "available_amount": 10000,
+  "debt_ids": [1, 2, 3]
 }
-```
 
-Response `200`:
+Fields:
+- available_amount: required positive amount available for repayment.
+- debt_ids: optional list of debt IDs to include. If omitted, all active debts are considered.
 
-```json
+The strategy uses each debt's interest-inclusive remaining_amount.
+
+Debts are prioritised by earliest due date, followed by creation date.
+Debts without due dates are considered after debts with due dates.
+
+The strategy does not claim to calculate the mathematically lowest-interest
+repayment method. Interest rates and periods are included for reference only.
+
+Example response:
+
 {
-  "total_remaining_debt": 45000,
-  "available_amount": 4000,
-  "recommended_plan": "split_payment",
-  "summary": "You have 2 active creditors. Splitting KSh 4,000 keeps both accounts active and avoids penalties on M-Pesa / Fuliza.",
+  "total_remaining_debt": 12700,
+  "available_amount": 10000,
+  "allocated_amount": 10000,
+  "unallocated_amount": 0,
+  "recommended_plan": [
+    {
+      "debt_id": 1,
+      "creditor": "M-Pesa / Fuliza",
+      "suggested_payment": 10000
+    }
+  ],
+  "summary": "The available amount has been allocated in due-date priority order. Some debt balances may remain.",
   "allocations": [
     {
       "debt_id": 1,
       "creditor": "M-Pesa / Fuliza",
-      "remaining_amount": 10000,
-      "suggested_payment": 2000,
-      "priority_reason": "Daily rollover fees make mobile money loans urgent."
-    },
-    {
-      "debt_id": 2,
-      "creditor": "HELB",
-      "remaining_amount": 35000,
-      "suggested_payment": 2000,
-      "priority_reason": "50/50 split reduces principal while keeping monthly standing."
+      "interest_rate": 18,
+      "interest_period": "monthly",
+      "interest_amount": 2700,
+      "total_payable": 17700,
+      "remaining_amount": 12700,
+      "suggested_payment": 10000,
+      "priority_reason": "Due date: 2026-12-31. Earlier due dates are prioritised."
     }
-  ]
+  ],
+  "strategy_note": "Interest rates are shown for reference only. Interest is entered manually and is not automatically accrued. This plan prioritises due dates, not the mathematically lowest-interest repayment method."
 }
-```
 
----
+### 5.11 Error Responses
+
+Validation error:
+
+{
+  "error": "Validation failed.",
+  "details": {
+    "amount": ["Must be greater than or equal to 0.01."]
+  }
+}
+
+Other errors:
+
+- 400: Invalid request or validation error.
+- 401: Authentication required or invalid token.
+- 404: Debt not found or not owned by the authenticated user.
+- 500: Unexpected server error.
+
 
 ## 6. Savings Goals & Emergency Funds (Owner: Yakin)
 

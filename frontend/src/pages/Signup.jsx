@@ -37,7 +37,7 @@ export default function Signup() {
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  if (isLoggedIn) return <Navigate to="/my-dashboard" replace />;
+  if (isLoggedIn) return <Navigate to="/budget" replace />;
 
   const update = (field) => (e) =>
     setForm((prev) => ({ ...prev, [field]: e.target.value }));

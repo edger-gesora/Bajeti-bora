@@ -57,7 +57,7 @@ export function PublicHeader() {
 
           {isLoggedIn ? (
             <Link
-              to="/my-dashboard"
+              to="/budget"
               className="rounded-full bg-green-700 px-4 py-2 text-white transition hover:bg-green-900"
             >
               My budget

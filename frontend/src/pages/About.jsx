@@ -172,7 +172,7 @@ export default function About() {
           <h2 className="text-3xl font-extrabold">Ready to take control of your month?</h2>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link
-              to={isLoggedIn ? "/my-dashboard" : "/signup"}
+              to={isLoggedIn ? "/budget" : "/signup"}
               className="rounded-xl bg-green-700 px-7 py-3.5 font-bold text-white transition hover:bg-green-900"
             >
               {isLoggedIn ? "Go to my budget" : "Create free account"}

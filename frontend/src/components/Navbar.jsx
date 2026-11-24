@@ -15,7 +15,6 @@ export default function Navbar() {
     { name: "Shopping List", path: "/shopping-list" },
     ...(isLoggedIn
       ? [
-          { name: "My Dashboard", path: "/my-dashboard" },
           { name: "Monthly Budget", path: "/budget" },
           { name: "Debts", path: "/debts" },
           { name: "Savings", path: "/savings" },
@@ -64,7 +63,7 @@ export default function Navbar() {
 
           {isLoggedIn ? (
             <Link
-              to="/my-dashboard"
+              to="/budget"
               aria-label="My dashboard"
               className="flex h-10 w-10 items-center justify-center rounded-full bg-green-100 font-bold text-green-800"
             >

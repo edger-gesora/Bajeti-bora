@@ -8,7 +8,6 @@ import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import Dashboard from "./pages/Dashboard";
 import InflationCalculator from "./pages/InflationCalculator";
-import MyDashboard from "./pages/MyDashboard";
 import Debts from "./pages/Debts";
 import Products from "./pages/Products";
 import ShoppingList from "./pages/ShoppingList";
@@ -62,14 +61,6 @@ export default function App() {
         <Route path="/products" element={<Products />} />
         <Route path="/shopping-list" element={<ShoppingList />} />
 
-        <Route
-          path="/my-dashboard"
-          element={
-            <ProtectedRoute>
-              <MyDashboard />
-            </ProtectedRoute>
-          }
-        />
         <Route
           path="/budget"
           element={

@@ -5,7 +5,7 @@ import { useAuth } from "../context/AuthContext";
 export default function Login() {
   const { login, isLoggedIn } = useAuth();
   const location = useLocation();
-  const goTo = location.state?.from?.pathname || "/my-dashboard";
+  const goTo = location.state?.from?.pathname || "/budget";
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

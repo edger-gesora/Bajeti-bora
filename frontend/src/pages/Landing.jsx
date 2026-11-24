@@ -97,7 +97,7 @@ export default function Landing() {
             <div className="mt-9 flex flex-wrap gap-3">
               {isLoggedIn ? (
                 <Link
-                  to="/my-dashboard"
+                  to="/budget"
                   className="rounded-xl bg-white px-7 py-3.5 font-bold text-green-800 transition hover:bg-green-50"
                 >
                   Go to my budget
@@ -233,7 +233,7 @@ export default function Landing() {
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Link
-                to={isLoggedIn ? "/my-dashboard" : "/signup"}
+                to={isLoggedIn ? "/budget" : "/signup"}
                 className="rounded-xl bg-white px-7 py-3.5 font-bold text-green-800 transition hover:bg-green-50"
               >
                 {isLoggedIn ? "Go to my budget" : "Create free account"}

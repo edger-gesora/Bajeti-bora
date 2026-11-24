@@ -7,10 +7,12 @@ export default function Navbar() {
 
   const links = [
     { name: "Home", path: "/home" },
-    { name: "Compare", path: "/compare" },
     { name: "History", path: "/history" },
-    { name: "Calculator", path: "/calculator" },
-    { name: "Trends", path: "/trends" },
+    {
+      name: "Inflation & Trends",
+      path: "/calculator",
+      matchPaths: ["/calculator", "/trends"],
+    },
     { name: "Products", path: "/products" },
     { name: "Shopping List", path: "/shopping-list" },
     ...(isLoggedIn
@@ -23,7 +25,7 @@ export default function Navbar() {
   ];
 
   const isLinkActive = (link) =>
-    pathname === link.path;
+    link.matchPaths ? link.matchPaths.includes(pathname) : pathname === link.path;
 
   const initial = user?.name?.trim()?.[0]?.toUpperCase() || "U";
 

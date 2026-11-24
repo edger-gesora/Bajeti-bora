@@ -51,7 +51,6 @@ export default function App() {
 
       <Route element={<AppLayout />}>
         <Route path="/home" element={<Dashboard />} />
-        <Route path="/compare" element={<Dashboard />} />
         <Route path="/history" element={<Dashboard />} />
 
         <Route path="/calculator" element={<InflationCalculator />} />

@@ -166,11 +166,9 @@ function Dashboard() {
 
   const navigateToPage = (page) => {
     const routes = {
-      Home: "/",
-      Compare: "/compare",
+      Home: "/home",
       History: "/history",
-      Calculator: "/calculator",
-      Trends: "/trends",
+      "Inflation & Trends": "/calculator",
     };
 
     navigate(routes[page]);
@@ -731,7 +729,7 @@ function Dashboard() {
             <h3 className="mb-4 font-bold">Quick Links</h3>
 
             <div className="flex flex-col items-center gap-3 text-sm text-gray-400">
-              {["Home", "Compare", "History", "Calculator", "Trends"].map(
+              {["Home", "History", "Inflation & Trends"].map(
                 (page) => (
                   <button
                     key={page}

@@ -1,5 +1,6 @@
 [build]
-  command = "cd frontend && npm install && npm run build"
+  base = "frontend"
+  command = "npm install && npm run build"
   publish = "frontend/dist"
 
 [[redirects]]

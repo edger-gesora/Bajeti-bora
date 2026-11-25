@@ -1,0 +1,85 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Bajeti Bora API",
+    "version": "1.0.0",
+    "description": "Backend for the Bajeti Bora budgeting app."
+  },
+      "servers": [
+    { "url": "/api" }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": { "type": "http", "scheme": "bearer", "bearerFormat": "JWT" }
+    }
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health check",
+        "responses": { "200": { "description": "The API is up" } }
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "summary": "Create an account",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name", "email", "password"],
+                "properties": {
+                  "name": { "type": "string", "example": "Test Person" },
+                  "email": { "type": "string", "example": "test@example.com" },
+                  "password": { "type": "string", "example": "password123" },
+                  "income_amount": { "type": "number", "example": 30000 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Returns access_token and user" },
+          "400": { "description": "Validation failed" },
+          "409": { "description": "Email already registered" }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "summary": "Log in and get a token",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "password"],
+                "properties": {
+                  "email": { "type": "string", "example": "test@example.com" },
+                  "password": { "type": "string", "example": "password123" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Returns access_token and user" },
+          "401": { "description": "Invalid email or password" }
+        }
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "summary": "Get the logged-in user",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "The current user" },
+          "401": { "description": "Missing or invalid token" }
+        }
+      }
+    }
+  }
+}

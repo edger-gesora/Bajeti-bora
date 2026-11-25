@@ -34,4 +34,4 @@ def test_readiness_check_returns_503_when_database_fails(client):
     data = response.get_json()
     assert data["status"] == "error"
     assert data["database"] == "disconnected"
-    assert "Database connection failed" in data["details"]
+    assert "details" not in data

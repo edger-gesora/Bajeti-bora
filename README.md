@@ -1,136 +1,320 @@
 # Bajeti Bora
 
-> Make every shilling of your salary work harder.
+> **Make every shilling of your salary work harder.**
 
-Bajeti Bora is a web app that helps people in Kenya make their monthly income go further. Many people run short before the month ends because of rising prices, hidden borrowing fees, and no safety cushion. Bajeti Bora gives them simple tools to see where their money goes and to spend it better.
+Bajeti Bora is a financial management web application designed to help people in Kenya make better decisions with their money.
 
-This repository holds the React frontend. The Flask backend and database are developed alongside it.
+With rising living costs, borrowing expenses, and unexpected financial demands, managing monthly income can be challenging. Bajeti Bora provides practical tools that help users understand their finances, track expenses, explore price changes, and make more informed financial decisions.
 
-# Features
+The project is built with a React frontend and a Flask backend, supported by a database and external data services.
 
-The frontend currently includes these pages and components:
+---
 
+## Table of Contents
 
-# Bajeti Bora
+- [Features](#features)
+- [Technology Stack](#technology-stack)
+- [Getting Started](#getting-started)
+- [Environment Configuration](#environment-configuration)
+- [Running the Application](#running-the-application)
+- [Available Commands](#available-commands)
+- [Project Structure](#project-structure)
+- [Team Contributions](#team-contributions)
+- [Development Workflow](#development-workflow)
+- [Quality Assurance](#quality-assurance)
+- [External Data Sources](#external-data-sources)
+- [License](#license)
 
-> Make every shilling of your salary work harder.
+---
 
-Bajeti Bora is a web app that helps people in Kenya make their monthly income go further. Many people run short before the month ends because of rising prices, hidden borrowing fees, and no safety cushion. Bajeti Bora gives them simple tools to see where their money goes and to spend it better.
+## Features
 
-This repository holds the React frontend. The Flask backend and database are developed alongside it.
+Bajeti Bora brings together several tools to support everyday financial planning.
 
-# Features
+| Feature | Description |
+|---|---|
+| **Dashboard** | Presents important financial information and key figures in an easy-to-understand layout. |
+| **Budget Management** | Helps users organize and manage their monthly budgets. |
+| **Debt Management** | Provides tools for viewing and managing borrowing obligations. |
+| **Savings Goals** | Helps users set and monitor their savings targets. |
+| **Inflation Calculator** | Demonstrates how inflation affects the purchasing power of money. |
+| **Price Tracking and Trends** | Helps users explore price information and understand changes over time. |
+| **Financial Insights** | Brings useful financial information together to support better decisions. |
 
-The frontend currently includes these pages and components:
+The application also includes reusable interface components, navigation, API services, loading indicators, and error handling.
 
-# Page                                     What it does
-Dashboard                   Shows key figures at a glance using stat cards
-Inflation Calculator        Shows how rising prices affect the value of money
-Trends                      Shows how prices change over time
+---
 
-Shared building blocks: a navigation bar, stat cards, a loading indicator, and an error message component.
+## Technology Stack
 
-# Tech Stack
-React with Vite
-Tailwind CSS for styling
-React Router for page navigation
-World Bank API (separate service, called through src/services/api.js)
+### Frontend
+- React
+- Vite
+- Tailwind CSS
+- React Router
+- JavaScript
 
-# Getting Started
-# Prerequisites
-Node.js version 18 or newer
-Git
+### Backend
+- Python
+- Flask
+- SQLAlchemy
+- REST API
 
-# Installation
+### Data and External Services
+- Database integration
+- World Bank Open Data API
 
-# 1. Clone the repository
+### Development Tools
+- Git and GitHub
+- npm
+- Python virtual environments
+- Pytest
+- Vite build tools
+
+---
+
+## Getting Started
+
+Follow these instructions to set up the project locally.
+
+### Prerequisites
+
+Make sure you have the following installed:
+
+- Git
+- Node.js and npm
+- Python 3
+- pip
+- A compatible database configured for the backend
+
+### 1. Clone the repository
+
+```bash
 git clone git@github.com:SDF-FTH18M6-Capstones/Bajeti-bora.git
 cd Bajeti-bora
+```
 
-# 2. Install dependencies
+### 2. Set up the backend
+
+```bash
+cd backend
+
+python3 -m venv venv
+source venv/bin/activate
+
+pip install -r requirements.txt
+```
+
+Configure the backend environment variables using the environment template provided in the backend, if available.
+
+### 3. Set up the frontend
+
+Open a second terminal:
+
+```bash
+cd Bajeti-bora/frontend
+
 npm install
+```
 
-# 3. Create your local environment file
+Create the local environment file if required:
+
+```bash
 cp .env.example .env
+```
 
-# 4. Start the development server
+Update the environment variables to match your local configuration.
+
+---
+
+## Running the Application
+
+Run the backend and frontend in separate terminals.
+
+### Backend
+
+From the `backend` directory, with your virtual environment activated:
+
+```bash
+flask --app wsgi run --debug
+```
+
+The Flask development server should be available at:
+
+```text
+http://127.0.0.1:5000
+```
+
+### Frontend
+
+From the `frontend` directory:
+
+```bash
 npm run dev
+```
 
-The app runs at http://localhost:5173.
+Vite will display the local frontend URL in the terminal, typically:
 
-# Environment Variables
+```text
+http://localhost:5173
+```
 
-The app reads its settings from a .env file. This file is private to your computer and is not committed to Git. The .env.example file lists every variable the app needs.
+Make sure the frontend API configuration points to your running backend.
 
-   # Variable	                          Description	                                 Example
-`VITE_API_BASE_URL` | Base URL of the World Bank API, with no trailing slash  | `https://api.worldbank.org/v2` |
+---
 
-After you change .env, stop and restart npm run dev so the new values load.
+## Environment Configuration
 
-# Available Scripts
-# Command	               What it does
-npm run dev	       Starts the development server
-npm run build	   Creates a production build in dist/
-npm run preview	   Previews the production build locally
-npm run lint	   Checks the code for errors and style problems
+The project uses environment variables to manage local configuration.
 
-# Project Structure
+- Keep private credentials and secrets in local environment files.
+- Use the provided `.env.example` files as configuration templates.
+- Never commit private `.env` files or production secrets to GitHub.
+- Restart the relevant development server after changing environment variables.
 
+The frontend uses `VITE_API_BASE_URL` to configure its API connection. Set it to the appropriate backend API base URL for your local setup.
+
+---
+
+## Available Commands
+
+### Frontend
+
+Run these commands from the `frontend` directory.
+
+| Command | Description |
+|---|---|
+| `npm install` | Installs frontend dependencies. |
+| `npm run dev` | Starts the Vite development server. |
+| `npm run build` | Generates an optimized production build. |
+| `npm run preview` | Previews the production build locally. |
+| `npm run lint` | Runs the configured code-quality checks. |
+
+### Backend
+
+Run these commands from the `backend` directory with the virtual environment activated.
+
+| Command | Description |
+|---|---|
+| `pip install -r requirements.txt` | Installs Python dependencies. |
+| `flask --app wsgi run --debug` | Starts the Flask development server. |
+| `pytest` | Runs the backend test suite. |
+
+---
+
+## Project Structure
+
+The repository is organized into separate frontend and backend applications.
+
+```text
 Bajeti-bora/
-├── public/                 Static files
-├── src/
-│   ├── assets/             Images and icons
-│   ├── components/         Reusable UI pieces (Navbar, StatCard, Loader, ErrorMessage)
-│   ├── hooks/              Custom hooks (useFetch)
-│   ├── pages/              Full pages (Dashboard, InflationCalculator, Trends)
-│   ├── services/           API calls to the backend (api.js)
-│   ├── App.jsx             Routes
-│   ├── main.jsx            App entry point
-│   ├── App.css
-│   └── index.css
-├── .env.example            Template for environment variables
-├── index.html
-├── package.json
-└── vite.config.js
-Team and Branches
+│
+├── backend/
+│   ├── app/
+│   │   ├── models/
+│   │   ├── routes/
+│   │   ├── schemas/
+│   │   └── services/
+│   ├── tests/
+│   ├── wsgi.py
+│   └── requirements.txt
+│
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── assets/
+│   │   ├── components/
+│   │   ├── hooks/
+│   │   ├── pages/
+│   │   ├── services/
+│   │   ├── App.jsx
+│   │   └── main.jsx
+│   ├── package.json
+│   └── vite.config.js
+│
+└── README.md
+```
 
-Each person works on their own feature branch and opens a pull request into main.
+---
 
-# Member	        Branch	                                 Responsibility
-Jeff	      feature/tailwind-and-routing	         Tailwind setup, App.jsx, main.jsx, useFetch hook
-Abdi	      feature/dashboard-ui	                 Dashboard page, StatCard, Navbar
-Yakin	      feature/calculator-ui	                 Inflation Calculator, Trends, Loader, ErrorMessage
-Edgar	      feature/readme-and-qa	                 README, .env.example, testing and quality checks
-Moha	      feature/api-service	                 API service (src/services/api.js)
+## Team Contributions
 
-# Workflow
+Bajeti Bora was developed collaboratively, with each team member responsible for specific areas of the application.
 
-Update your local main: git checkout main && git pull origin main
-Switch to your branch: git checkout feature/your-branch
-Make small, focused commits with clear messages
-Push your branch: git push origin feature/your-branch
-Open a pull request on GitHub and ask a teammate to review it
-Merge into main only after the review and the quality checks pass
+| Team Member | Feature Branch | Responsibility |
+|---|---|---|
+| Jeff | `feature/tailwind-and-routing` | Tailwind CSS setup, application routing, main application structure, and custom hooks. |
+| Abdi | `feature/dashboard-ui` | Dashboard interface, reusable stat cards, and navigation bar. |
+| Yakin | `feature/calculator-ui` | Inflation calculator, trends interface, loading indicators, and error handling. |
+| Edgar | `feature/readme-and-qa` | Project documentation, environment configuration, testing, and quality assurance. |
+| Moha | `feature/api-service` | API service integration and frontend-backend communication. |
 
-# Quality Checks (QA)
-Before a pull request is merged, check that:
+---
 
-npm install and npm run dev work on a fresh clone
-npm run lint reports no errors
-npm run build finishes without errors
-Every page opens from the navigation bar without a blank screen
-The browser console shows no red errors
-Pages look correct on a phone-sized screen and on a laptop
-Project Documents
-Problem statement, user stories, and sprint backlog are kept by the team in the project board.
-License
+## Development Workflow
 
-# API used
+The team uses Git and GitHub for collaborative development and version control.
 
-https://api.worldbank.org/v2/country/KEN/indicator/FP.CPI.TOTL.ZG?format=json&per_page=60
+1. Pull the latest changes from the development branch:
 
+   ```bash
+   git checkout development
+   git pull origin development
+   ```
 
-# LIVE DEMO link
+2. Switch to your feature branch:
 
-https://magical-brigadeiros-61557a.netlify.app/
+   ```bash
+   git checkout feature/your-branch
+   ```
 
+3. Make focused changes and commit them with clear messages:
+
+   ```bash
+   git add .
+   git commit -m "Describe your changes"
+   ```
+
+4. Push your feature branch:
+
+   ```bash
+   git push origin feature/your-branch
+   ```
+
+5. Open a pull request and request a teammate's review.
+
+6. Merge changes after review and successful quality checks.
+
+The `development` branch is used for integration, while `main` contains the submission-ready project.
+
+---
+
+## Quality Assurance
+
+Before changes are merged, the team checks that:
+
+- Dependencies install successfully on a fresh setup.
+- The frontend starts without errors.
+- The backend starts and responds to API requests.
+- Backend tests pass successfully.
+- The frontend production build completes successfully.
+- Application pages load and navigation works correctly.
+- API integrations return the expected responses.
+- No critical browser console errors occur.
+- The interface remains usable on desktop and mobile screen sizes.
+
+---
+
+## External Data Sources
+
+Bajeti Bora uses the World Bank Open Data API for economic and inflation-related information.
+
+**World Bank API – Kenya Consumer Price Inflation:**
+
+[View World Bank API data](https://api.worldbank.org/v2/country/KEN/indicator/FP.CPI.TOTL.ZG?format=json&per_page=60)
+
+---
+
+## License
+
+This project was developed as a collaborative capstone project. Please contact the project team regarding reuse, distribution, or licensing.
